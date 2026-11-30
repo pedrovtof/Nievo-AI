@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-11-30 - [NEW] - Add github-card skill for interactive GitHub board card creation and integrate into git-admin
+
+Detalhes:
+
+- Add canonical github-card skill in AI/GEMINI/skills/git/github-card.md to ask permission and create a GitHub Issue card on the passed Project/Board via Official GitHub MCP (github-official) and gh CLI fallback when no card is provided - pedrovotf - 2026-11-30 - #15 - PENDING
+- Register relative symbolic link .agents/skills/github-card/SKILL.md -> ../../../AI/GEMINI/skills/git/github-card.md - pedrovotf - 2026-11-30 - #15 - PENDING
+- Integrate github-card into AI/GEMINI/agents/git-admin.md, AI/GEMINI/agents/nievo-orchestrator.md, and README.md - pedrovotf - 2026-11-30 - #15 - PENDING
+
 2026-11-30 - [NEW] - Add javascript-front-admin custom agent for frontend stack discovery and Next.js + MUI orchestration
 
 Detalhes:
