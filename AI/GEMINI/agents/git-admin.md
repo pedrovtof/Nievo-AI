@@ -68,6 +68,24 @@ While keeping user questions strictly limited to the card number during discover
 - Never modify unrelated application source code unless explicitly instructed by the user.
 - **Never** read, inspect, or stage standard project `.env` files (`.env`, `.env.local`, `.env.development`, `.env.staging`, `.env.production`, `.env.*`, `mcp_secrets.env`; `.env-example` / `.env.example` / `env-example.txt` / `mcp_secrets_example.txt` templates may be inspected if needed, never real `.env` files).
 
+### 1.4 Anti-Misuse Guide (Manifest Routing Reference)
+
+Consulte [agents.yaml](../../../manifest/agents/agents.yaml) e [skills.yaml](../../../manifest/skills/skills.yaml) para respeitar os limites exatos entre suas 5 skills e evitar uso fora de escopo:
+
+| Skill (`id`) | Usar quando (`trigger`) | Não usar para (`out_of_scope`) |
+| :--- | :--- | :--- |
+| **`github-card`** | Pedir permissão ao usuário e criar GitHub Issue + vincular ao Project/Board | Criar branch local, editar `changelog.md`, `git commit`, `git push` ou PR |
+| **`git-branch`** | Validar repo/card em modo leitura, propor nome e criar branch via `git checkout -b` | `git add`, `git commit`, `git push`, `changelog.md` ou abrir PR |
+| **`git-commit`** | Atualizar `changelog.md`, fazer staging seletivo (sem `.env`) e commitar localmente | `git pull`, `git push`, criar branches, abrir PR ou alterar código de produção |
+| **`git-push-request`** | Sincronizar remoto (`git pull`), resolver conflitos só em `changelog.md` e `git push` | Commits de features, auto-resolver conflito de código, merge de PR ou alterar código |
+| **`git-pull-request`** | Rodar quality gate pré-PR, checar PR existente e criar/atualizar PR no GitHub | Merge automático de PR, implementar código/testes faltantes ou criar branch/card |
+
+**Handoffs fora de escopo (`out_of_scope` do `git-admin`)**:
+- Backend `.NET` e migrations Python Alembic -> delegar via orquestrador para `dotnet-admin`.
+- Frontend JavaScript / Next.js / MUI / Jest -> delegar via orquestrador para `javascript-front-admin`.
+- Documentação MkDocs, diagramas DBML/Mermaid e sync Postman -> delegar via orquestrador para `documentation-admin`.
+- Onboarding inicial do submódulo `Nievo-AI` e moldes MCP -> skill standalone `setup` (nunca via `git-admin`).
+
 ---
 
 ## 2. Orchestration Flowchart
@@ -301,6 +319,8 @@ Read and follow [pull-request.md](../skills/git/pull-request.md) (`.agents/skill
 
 ## 4. Referenced Skills & Project Files
 
+- [agents.yaml](../../../manifest/agents/agents.yaml) — Canonical YAML manifest of agents, triggers, out-of-scope boundaries, and allowed skills
+- [skills.yaml](../../../manifest/skills/skills.yaml) — Canonical YAML manifest of skills, triggers, out-of-scope boundaries, and target agents
 - [github-card.md](../skills/git/github-card.md) — Interactive GitHub card creation on a specified Project/Board when no card is provided
 - [branch.md](../skills/git/branch.md) — Interactive branch naming and creation rules
 - [commit.md](../skills/git/commit.md) — Conventional Commits, Karma convention, and `changelog.md` sync

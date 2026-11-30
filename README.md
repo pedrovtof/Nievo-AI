@@ -512,3 +512,19 @@ Canonical JavaScript frontend skills for **Next.js + Material UI (MUI)** live un
 
 > [!NOTE]
 > **`javascript-front-admin` Stack Discovery**: These skills form the `javascript-gen-next-mui-material-*` stack family orchestrated by [javascript-front-admin.md](AI/GEMINI/agents/javascript-front-admin.md), which inspects installed frontend skill prefixes (e.g., `javascript-gen-react-mui-material`, `javascript-gen-next-mui-material`, `javascript-gen-angular`, `javascript-gen-vue`) and prompts the user in a friendly way to choose their desired stack.
+
+---
+
+## 9. Agent & Skill Routing Manifests (`manifest/`)
+
+To prevent `nievo-orchestrator` and domain subagents from invoking out-of-scope skills or misrouting tasks across domains, the repository maintains two generic YAML manifests:
+
+| Manifest | Path | Indexed Entries | Core Fields |
+| :--- | :--- | :--- | :--- |
+| **Agents Manifest** | [manifest/agents/agents.yaml](manifest/agents/agents.yaml) | `agents_index` (all 5 canonical agents) | `id`, `role`, `stage`, `trigger`, `out_of_scope`, `allowed_skills`, `delegates_to`, `path` |
+| **Skills Manifest** | [manifest/skills/skills.yaml](manifest/skills/skills.yaml) | `skills_index` (all 28 canonical skills) | `id`, `category`, `trigger`, `out_of_scope`, `target_agent`, `path` |
+
+### How Agents Use the Manifests
+- **`nievo-orchestrator`**: Consults `agents.yaml` and `skills.yaml` during Phase 1 triage before classifying pipeline scope or delegating via `invoke_subagent`.
+- **Specialist Agents (`dotnet-admin`, `javascript-front-admin`, `documentation-admin`, `git-admin`)**: Embed an **Anti-Misuse Guide** summarizing the `trigger` and `out_of_scope` boundaries of their owned skills plus explicit handoff targets for out-of-scope work.
+- **Maintenance Rule**: Whenever a new custom agent or skill is added to `Nievo-AI`, update both `manifest/agents/agents.yaml` and `manifest/skills/skills.yaml` alongside its `.agents/` symlink registration.

@@ -115,6 +115,26 @@ If only `javascript-gen-next-mui-material-*` is installed, state clearly which s
 | **Pages & Core Business Logic** | `javascript-gen-next-mui-material-page` | [javascript-gen-next-mui-material-page.md](../skills/programming/javascript/react/javascript-gen-next-mui-material-page.md) | Import `content/index.json` (create minimal single-entry fallback if absent); manage business logic & themes | `BASE/page/<PAGE>/index.js`, Next.js route entrypoint |
 | **Frontend Tests & Execution** | `javascript-gen-next-mui-material-test` | [javascript-gen-next-mui-material-test.md](../skills/programming/javascript/react/javascript-gen-next-mui-material-test.md) | Verify page/components exist first; cover screens, `div`s, templates, locales & `light`/`dark`; run Jest & pass | `BASE/core/test-utils/renderWithProviders.js`, `**/*.test.js` |
 
+### 3.3 Anti-Misuse Guide (Manifest Routing Reference)
+
+Consulte [agents.yaml](../../../manifest/agents/agents.yaml) e [skills.yaml](../../../manifest/skills/skills.yaml) para respeitar os limites exatos entre suas 7 skills e evitar uso fora de escopo:
+
+| Skill (`id`) | Usar quando (`trigger`) | Não usar para (`out_of_scope`) |
+| :--- | :--- | :--- |
+| **`javascript-gen-next-mui-material-setup`** | Inicializar Next.js + MUI, limpar boilerplate, criar `BASE/` e providers globais | Páginas de negócio, temas Stitch, traduções, onboarding MCP (`setup`), backend ou Git |
+| **`javascript-gen-next-mui-material-theme`** | Criar temas duais `light`/`dark` e `globals.css` via Stitch / `AI/Desing/` | Instalação de pacotes/boilerplate, copy multi-idioma, lógica de páginas ou backend |
+| **`javascript-gen-next-mui-material-text`** | Gerenciar `content/index.json` (`pt-br`/`en-us`) e imagens em `BASE/core/public/images/` | Temas MUI, componentes/páginas React, docs MkDocs ou leitura/edição de `.env` |
+| **`javascript-gen-next-mui-material-templates`** | Criar templates parametrizados reutilizáveis em `BASE/core/templates/` | Componentes específicos de seção única, páginas completas ou testes Jest |
+| **`javascript-gen-next-mui-material-component`** | Criar seções em `BASE/page/components/<PAGE>/<PART>/index.js` reutilizando templates | Templates globais, orquestração completa de páginas, backend ou testes Jest |
+| **`javascript-gen-next-mui-material-page`** | Montar `BASE/page/<PAGE>/index.js`, lógica da tela, `content/index.json` e tema | Setup inicial, templates globais isolados, testes Jest ou endpoints backend |
+| **`javascript-gen-next-mui-material-test`** | Gerar/rodar testes Jest + RTL para telas, `div`s, templates, idiomas e temas | Testes backend xUnit, implementação de features visuais ou testes via Postman |
+
+**Handoffs fora de escopo (`out_of_scope` do `javascript-front-admin`)**:
+- Backend `.NET` e migrations Python Alembic -> delegar via orquestrador para `dotnet-admin`.
+- Documentação MkDocs, diagramas DBML/Mermaid e sync Postman -> delegar via orquestrador para `documentation-admin`.
+- Cards, branches, `changelog.md`, commits, push e PR -> delegar via orquestrador para `git-admin`.
+- Onboarding inicial do submódulo `Nievo-AI` e moldes MCP -> skill standalone `setup` (nunca confundir `setup` com `javascript-gen-next-mui-material-setup`).
+
 ---
 
 ## 4. Step-by-Step Execution Protocol
@@ -194,6 +214,8 @@ Provide a concise summary listing:
 
 ## 5. Referenced Skills & Project Files
 
+- [agents.yaml](../../../manifest/agents/agents.yaml) — Canonical YAML manifest of agents, triggers, out-of-scope boundaries, and allowed skills
+- [skills.yaml](../../../manifest/skills/skills.yaml) — Canonical YAML manifest of skills, triggers, out-of-scope boundaries, and target agents
 - [javascript-gen-next-mui-material-setup.md](../skills/programming/javascript/react/javascript-gen-next-mui-material-setup.md) — Project setup, boilerplate purge, `BASE/` structure, providers & build
 - [javascript-gen-next-mui-material-theme.md](../skills/programming/javascript/react/javascript-gen-next-mui-material-theme.md) — Dual light/dark MUI theme & synchronized global CSS from Stitch
 - [javascript-gen-next-mui-material-text.md](../skills/programming/javascript/react/javascript-gen-next-mui-material-text.md) — Multi-language `content/index.json` & `public/images/` management

@@ -107,6 +107,27 @@ flowchart TD
 | **.NET Service & Business Logic** | `dotnet-gen-service` | [dotnet-gen-service.md](../skills/programming/dotnet/dotnet-gen-service.md) | `EnumErrosApi` `{ code, message }`; strict `<Verb><Action>Response` return; `FluentValidation` before I/O | `Services/Base/*.cs`, `Validator/*.cs`, `EnumErrosApi.cs` |
 | **.NET xUnit Test Suite** | `dotnet-gen-test` | [dotnet-gen-test.md](../skills/programming/dotnet/dotnet-gen-test.md) | Hard stop if Controller/Service unfinished; 100% handled return coverage; `ITestOutputHelper` logging | `Build/Request/*.cs`, `Mocks/Fakers/*.cs`, `API/**/*Test.cs` |
 
+### 3.1 Anti-Misuse Guide (Manifest Routing Reference)
+
+Consulte [agents.yaml](../../../manifest/agents/agents.yaml) e [skills.yaml](../../../manifest/skills/skills.yaml) para respeitar os limites exatos entre suas 8 skills e evitar uso fora de escopo:
+
+| Skill (`id`) | Usar quando (`trigger`) | Não usar para (`out_of_scope`) |
+| :--- | :--- | :--- |
+| **`python-alembic-gen-entity`** | Criar novas tabelas DDL com `active`, `created_at`, `updated_at` | PK/FK em tabela existente, índices avulsos, seeds, código C# ou DBML |
+| **`python-alembic-gen-keys`** | Criar PK/FK em tabelas existentes (ou nova coluna FK) com `pg_constraint` | `CREATE TABLE`, índices sem constraint, seeds DML ou código C# |
+| **`python-alembic-gen-index`** | Criar índices (`idx_`/`idx_unic_`, parcial, composto, `CONCURRENTLY`) | Tabelas, PK/FK, seeds DML ou consultas C# |
+| **`python-alembic-gen-insert`** | Criar migrations de seed/carga (`INSERT`) com auditoria e rollback FK-aware | Alterações DDL estruturais ou código C# |
+| **`dotnet-gen-entity`** | Gerar Entity + `<Name>View` + `DbContext` + Model (ORM vs Dapper) | Migrations Alembic, Controllers, Services, xUnit ou frontend JS |
+| **`dotnet-gen-controller`** | Gerar Controller enxuto, Request, `<Verb><Action>Response`, `I<Context>Service` e stub | Lógica de negócio em Services, queries SQL/ORM diretas, Alembic ou xUnit |
+| **`dotnet-gen-service`** | Implementar Service com `FluentValidation`, `EnumErrosApi` e retorno estrito de Response | Migrations Alembic, rotas HTTP no Controller, testes xUnit ou Postman |
+| **`dotnet-gen-test`** | Gerar/rodar testes xUnit com `ITestOutputHelper` após Controller/Service prontos | Testes Jest/RTL, endpoints ainda com `NotImplementedException` ou Postman |
+
+**Handoffs fora de escopo (`out_of_scope` do `dotnet-admin`)**:
+- Frontend JavaScript / Next.js / MUI / Jest -> delegar via orquestrador para `javascript-front-admin`.
+- Documentação MkDocs, diagramas DBML/Mermaid e sync Postman -> delegar via orquestrador para `documentation-admin`.
+- Cards, branches, `changelog.md`, commits, push e PR -> delegar via orquestrador para `git-admin`.
+- Onboarding inicial do submódulo `Nievo-AI` e moldes MCP -> skill standalone `setup` (nunca via `dotnet-admin`).
+
 ---
 
 ## 4. Step-by-Step Execution Protocol
@@ -207,6 +228,8 @@ Provide a concise summary listing:
 
 ## 5. Referenced Skills & Project Files
 
+- [agents.yaml](../../../manifest/agents/agents.yaml) — Canonical YAML manifest of agents, triggers, out-of-scope boundaries, and allowed skills
+- [skills.yaml](../../../manifest/skills/skills.yaml) — Canonical YAML manifest of skills, triggers, out-of-scope boundaries, and target agents
 - [python-alembic-gen-entity.md](../skills/sql/alembic/python-alembic-gen-entity.md) — Interactive Alembic table/entity DDL migrations
 - [python-alembic-gen-keys.md](../skills/sql/alembic/python-alembic-gen-keys.md) — Interactive Alembic PK/FK constraint migrations
 - [python-alembic-gen-index.md](../skills/sql/alembic/python-alembic-gen-index.md) — Interactive Alembic index migrations
