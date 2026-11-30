@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-11-30 - [NEW] - Add javascript-front-admin custom agent for frontend stack discovery and Next.js + MUI orchestration
+
+Detalhes:
+
+- Add canonical custom agent AI/GEMINI/agents/javascript-front-admin.md with dynamic javascript-gen-* stack discovery, friendly user stack selection, full orchestration of javascript-gen-next-mui-material-* (setup, theme, text, templates, component, page, test), sandbox execution policy, and strict .env/Git boundaries - pedrovotf - 2026-11-30 - #15 - PENDING
+- Register relative symbolic link .agents/agents/javascript-front-admin.md -> ../../AI/GEMINI/agents/javascript-front-admin.md - pedrovotf - 2026-11-30 - #15 - PENDING
+- Integrate javascript-front-admin into AI/GEMINI/agents/nievo-orchestrator.md and README.md (verification example, Custom Agents table, permission profiles, and Section 8 note) - pedrovotf - 2026-11-30 - #15 - PENDING
+
+2026-11-30 - [NEW] - Add Next.js + MUI Material frontend skill suite under javascript/react
+
+Detalhes:
+
+- Add seven canonical Next.js + MUI Material frontend skills in AI/GEMINI/skills/programming/javascript/react/ (javascript-gen-next-mui-material-setup, javascript-gen-next-mui-material-theme, javascript-gen-next-mui-material-text, javascript-gen-next-mui-material-templates, javascript-gen-next-mui-material-component, javascript-gen-next-mui-material-page, and javascript-gen-next-mui-material-test) - pedrovotf - 2026-11-30 - #15 - PENDING
+- Register relative symbolic links in .agents/skills/javascript-gen-next-mui-material-*/SKILL.md pointing to ../../../AI/GEMINI/skills/programming/javascript/react/ - pedrovotf - 2026-11-30 - #15 - PENDING
+- Document the javascript-gen-next-mui-material-* frontend skill suite and future javascript-front-admin stack discovery convention in README.md - pedrovotf - 2026-11-30 - #15 - PENDING
+
 2026-11-27 - [CHG] - Enforce mandatory develop branch tracking for Nievo-AI submodule in setup skill and README
 
 Detalhes:
