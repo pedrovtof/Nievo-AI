@@ -1,0 +1,81 @@
+# Manifesto Genérico de Agents — NIEVO-AI
+# Resumo objetivo de papéis, gatilhos (trigger), limites (out_of_scope) e skills permitidas
+# para evitar roteamento ou uso incorreto pelo nievo-orchestrator e pelos demais agents.
+version: "1.0"
+
+agents_index:
+  - id: "nievo-orchestrator"
+    role: "Orquestrador mestre de fluxo de entrega (somente delegação)"
+    stage: "Orchestration (Top-Level)"
+    trigger: "Coordenar entregas multi-etapas ou ponta a ponta entre backend, frontend, documentação e Git; classificar escopo; mediar gates interativos com o usuário via send_message; validar qualidade entre estágios."
+    out_of_scope: "Editar diretamente migrations, código-fonte, testes, documentação MkDocs/Mermaid/DBML, changelog.md, executar comandos Git/shell ou ler arquivos .env."
+    allowed_skills: []
+    delegates_to:
+      - "dotnet-admin"
+      - "javascript-front-admin"
+      - "documentation-admin"
+      - "git-admin"
+    path: "AI/GEMINI/agents/nievo-orchestrator.md"
+
+  - id: "dotnet-admin"
+    role: "Administrador de backend .NET e banco de dados Python Alembic"
+    stage: "Stage 1: Implementation (Backend & Database)"
+    trigger: "Criar ou alterar migrations Python Alembic (tabelas, PK/FK, índices, seeds), Entities, Views obrigatórias, DbContext, Models (ORM vs Dapper), Controllers, Services (FluentValidation/EnumErrosApi) e testes xUnit em .NET."
+    out_of_scope: "Implementação frontend JavaScript/Next.js/MUI, criação ou edição de documentação MkDocs/DBML/Mermaid/Postman, operações de entrega Git (commit/push/PR) ou leitura de arquivos .env."
+    allowed_skills:
+      - "python-alembic-gen-entity"
+      - "python-alembic-gen-keys"
+      - "python-alembic-gen-index"
+      - "python-alembic-gen-insert"
+      - "dotnet-gen-entity"
+      - "dotnet-gen-controller"
+      - "dotnet-gen-service"
+      - "dotnet-gen-test"
+    delegates_to: []
+    path: "AI/GEMINI/agents/dotnet-admin.md"
+
+  - id: "javascript-front-admin"
+    role: "Administrador de frontend JavaScript (Next.js + MUI Material e stacks javascript-gen-*)"
+    stage: "Stage 1: Implementation (Frontend)"
+    trigger: "Descobrir stacks javascript-gen-* disponíveis, confirmar stack e padrões com o usuário e orquestrar setup, remoção de boilerplate, temas light/dark (Stitch/AI/Desing), textos multi-idioma (content/index.json), imagens, templates, componentes de seção, páginas e testes Jest/RTL."
+    out_of_scope: "Backend C#/.NET, migrations Python Alembic, documentação MkDocs/DBML/Mermaid/Postman, operações de entrega Git (commit/push/PR) ou leitura de arquivos .env."
+    allowed_skills:
+      - "javascript-gen-next-mui-material-setup"
+      - "javascript-gen-next-mui-material-theme"
+      - "javascript-gen-next-mui-material-text"
+      - "javascript-gen-next-mui-material-templates"
+      - "javascript-gen-next-mui-material-component"
+      - "javascript-gen-next-mui-material-page"
+      - "javascript-gen-next-mui-material-test"
+    delegates_to: []
+    path: "AI/GEMINI/agents/javascript-front-admin.md"
+
+  - id: "documentation-admin"
+    role: "Administrador de documentação técnica, diagramas DBML/Mermaid e Postman MCP"
+    stage: "Stage 3: Documentation"
+    trigger: "Inspecionar diffs da branch ou escopo alvo, buscar e atualizar seletivamente docs em Documentation/config/docs/, registrar páginas em mkdocs.yml, atualizar README.md, gerar diagramas DBML e Mermaid (class, sequence, use-case, decision-flow) e sincronizar endpoints HTTP no Postman (somente-criação, environment LOCAL apenas)."
+    out_of_scope: "Modificar código-fonte de aplicação, migrations de banco ou testes automatizados; executar requisições HTTP/Postman/Newman/curl; ler environments não-LOCAL no Postman; executar commits/pushes/PRs Git ou ler arquivos .env."
+    allowed_skills:
+      - "documentation-orchestrator"
+      - "dbdiagram-database-diagram"
+      - "mermaid-class-diagram"
+      - "mermaid-sequence-diagram"
+      - "mermaid-use-case-diagram"
+      - "mermaid-decision-flow"
+      - "postman"
+    delegates_to: []
+    path: "AI/GEMINI/agents/documentation-admin.md"
+
+  - id: "git-admin"
+    role: "Administrador do ciclo de entrega Git e GitHub Project/Board"
+    stage: "Stage 4: Git Delivery"
+    trigger: "Validar repositório local e GitHub Project/Board (Official GitHub MCP + gh CLI), solicitar apenas o card (ou pedir permissão via github-card para criá-lo), verificar/criar branch temática, atualizar changelog.md, commitar, sincronizar/resolver conflitos apenas de changelog.md, fazer push e abrir/atualizar Pull Request."
+    out_of_scope: "Implementar ou corrigir código de aplicação/banco/testes, gerar documentação técnica/diagramas (exceto changelog.md), commitar diretamente em main/develop/staging, auto-aprovar criação de card/branch ou ler/stagear arquivos .env."
+    allowed_skills:
+      - "github-card"
+      - "git-branch"
+      - "git-commit"
+      - "git-push-request"
+      - "git-pull-request"
+    delegates_to: []
+    path: "AI/GEMINI/agents/git-admin.md"

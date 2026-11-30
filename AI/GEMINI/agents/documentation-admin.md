@@ -100,6 +100,26 @@ flowchart TD
 | **Business Capabilities, User Roles, Actor Interactions** | `mermaid-use-case-diagram` | [use-case-diagram.md](../skills/documentation/mermaid/use-case-diagram.md) | `flowchart LR` | `business-rules/<feature>-use-cases.md` |
 | **Complex Business Rules, Policy Gates, Conditional Trees** | `mermaid-decision-flow` | [decision-flow-diagram.md](../skills/documentation/mermaid/decision-flow-diagram.md) | `flowchart TD` / `LR` | `business-rules/<policy>-decision-flow.md` |
 
+### 3.1 Anti-Misuse Guide (Manifest Routing Reference)
+
+Consulte [agents.yaml](../../../manifest/agents/agents.yaml) e [skills.yaml](../../../manifest/skills/skills.yaml) para respeitar os limites exatos entre suas 7 skills e evitar uso fora de escopo:
+
+| Skill (`id`) | Usar quando (`trigger`) | Não usar para (`out_of_scope`) |
+| :--- | :--- | :--- |
+| **`documentation-orchestrator`** | Inspecionar diffs da branch, buscar docs, atualizar `mkdocs.yml` e coordenar diagramas/Postman | Escrita de código de produção, migrations, testes ou entregas Git |
+| **`dbdiagram-database-diagram`** | Criar/atualizar esquemas DBML (`Table`, `Enum`, `indexes`, `Ref:`) | Migrations Alembic/SQL, entidades `.NET` ou diagramas Mermaid |
+| **`mermaid-class-diagram`** | Criar/atualizar `classDiagram` para classes, entidades, services e controllers | DBML, `sequenceDiagram` de endpoints, casos de uso ou código-fonte |
+| **`mermaid-sequence-diagram`** | Criar/atualizar `sequenceDiagram` (`autonumber` + erros) para endpoints, filas e workers | Diagramas de classes estáticas, DBML, árvores de decisão ou código |
+| **`mermaid-use-case-diagram`** | Criar/atualizar Casos de Uso UML (`flowchart LR` com atores e `subgraph`) | Detalhes internos de classes/métodos, fluxos técnicos HTTP ou código |
+| **`mermaid-decision-flow`** | Criar/atualizar fluxos de decisão (`flowchart TD`/`LR`) para regras e policy gates | Sequências entre serviços, classes, DBML ou implementação de código |
+| **`postman`** | Sincronizar endpoints HTTP em modo somente-criação (`LOCAL` apenas, `success` + `/testes/`) | Executar requests HTTP/Newman/`curl`, ler/alterar env não-`LOCAL` ou ler `.env` |
+
+**Handoffs fora de escopo (`out_of_scope` do `documentation-admin`)**:
+- Backend `.NET` e migrations Python Alembic -> delegar via orquestrador para `dotnet-admin`.
+- Frontend JavaScript / Next.js / MUI / Jest -> delegar via orquestrador para `javascript-front-admin`.
+- Cards, branches, `changelog.md`, commits, push e PR -> delegar via orquestrador para `git-admin`.
+- Onboarding inicial do submódulo `Nievo-AI` e moldes MCP -> skill standalone `setup` (nunca via `documentation-admin`).
+
 ---
 
 ## 4. Step-by-Step Execution Protocol
@@ -182,6 +202,8 @@ Provide a concise summary listing:
 
 ## 5. Referenced Skills & Project Files
 
+- [agents.yaml](../../../manifest/agents/agents.yaml) — Canonical YAML manifest of agents, triggers, out-of-scope boundaries, and allowed skills
+- [skills.yaml](../../../manifest/skills/skills.yaml) — Canonical YAML manifest of skills, triggers, out-of-scope boundaries, and target agents
 - [documentation.md](../skills/documentation/documentation.md) — Master diff-driven documentation orchestrator
 - [diagram.md](../skills/documentation/dbdiagram/diagram.md) — DBML (`dbdiagram.io`) schema diagram specification
 - [class-diagram.md](../skills/documentation/mermaid/class-diagram.md) — Mermaid `classDiagram` specification

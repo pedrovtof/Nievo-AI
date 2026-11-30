@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-11-30 - [NEW] - Add YAML routing manifests for agents and skills and integrate anti-misuse guides across all agents
+
+Detalhes:
+
+- Add generic YAML manifests manifest/agents/agents.yaml (5 canonical agents) and manifest/skills/skills.yaml (28 canonical skills) with id, trigger, out_of_scope, target_agent/allowed_skills, and path metadata to prevent misrouting - pedrovotf - 2026-11-30 - #17 - PENDING
+- Integrate manifest-driven anti-misuse routing guides and manifest references into AI/GEMINI/agents/nievo-orchestrator.md, dotnet-admin.md, javascript-front-admin.md, documentation-admin.md, and git-admin.md - pedrovotf - 2026-11-30 - #17 - PENDING
+- Document the manifest/agents and manifest/skills routing manifests in README.md Section 9 - pedrovotf - 2026-11-30 - #17 - PENDING
+
 2026-11-30 - [NEW] - Add github-card skill for interactive GitHub board card creation and integrate into git-admin
 
 Detalhes:

@@ -1,0 +1,219 @@
+# Manifesto Genérico de Skills — NIEVO-AI
+# Resumo objetivo de gatilhos (trigger), limites (out_of_scope) e agente responsável (target_agent)
+# para evitar uso ou delegação incorreta de skills pelo nievo-orchestrator e pelos subagents.
+version: "1.0"
+
+skills_index:
+  # ============================================================================
+  # 1. Onboarding & Setup
+  # ============================================================================
+  - id: "setup"
+    category: "setup"
+    trigger: "Inicializar ou reconfigurar o ecossistema NIEVO em um projeto (moldes MCP por projeto em .agents/plugins/nievo/, mcp_secrets_example.txt -> mcp_secrets.env, .gitignore, plugin CLI docker-mcp, submódulo Nievo-AI na branch develop, GEMINI.md e links simbólicos relativos)."
+    out_of_scope: "Implementação de código de aplicação (.NET/JS), migrations de banco de dados, documentação arquitetural/diagramas ou entregas Git (commits/PRs)."
+    target_agent: "main-agent (execução direta)"
+    path: "AI/GEMINI/skills/setup/setup.md"
+
+  # ============================================================================
+  # 2. Banco de Dados — Python Alembic
+  # ============================================================================
+  - id: "python-alembic-gen-entity"
+    category: "database-alembic"
+    trigger: "Criar migrations Python Alembic de novas tabelas/entidades DDL com colunas obrigatórias de auditoria (active, created_at, updated_at), confirmação interativa do SQL e downgrade reversível."
+    out_of_scope: "Criação isolada de PK/FK em tabelas já existentes, índices avulsos, inserts de carga inicial (seed), código C#/.NET ou diagramas DBML."
+    target_agent: "dotnet-admin"
+    path: "AI/GEMINI/skills/sql/alembic/python-alembic-gen-entity.md"
+
+  - id: "python-alembic-gen-keys"
+    category: "database-alembic"
+    trigger: "Criar migrations Python Alembic de chaves primárias (PK) e estrangeiras (FK) em tabelas existentes (incluindo nova coluna FK opcional) com guards idempotentes pg_constraint."
+    out_of_scope: "Criação completa de novas tabelas (CREATE TABLE), índices sem constraint PK/FK, seeds DML ou entidades C#/.NET."
+    target_agent: "dotnet-admin"
+    path: "AI/GEMINI/skills/sql/alembic/python-alembic-gen-keys.md"
+
+  - id: "python-alembic-gen-index"
+    category: "database-alembic"
+    trigger: "Criar migrations Python Alembic de índices (padrão, único, composto, parcial, por expressão ou CONCURRENTLY) com nomenclatura determinística (idx_/idx_unic_) e DROP INDEX qualificado por schema."
+    out_of_scope: "Criação de tabelas, constraints PK/FK, inserção de dados seed ou consultas C#/.NET."
+    target_agent: "dotnet-admin"
+    path: "AI/GEMINI/skills/sql/alembic/python-alembic-gen-index.md"
+
+  - id: "python-alembic-gen-insert"
+    category: "database-alembic"
+    trigger: "Criar migrations Python Alembic de seed e carga de dados (DML INSERT) com valores explícitos das colunas de auditoria, idempotência confirmada e downgrade reversível respeitando FKs."
+    out_of_scope: "Alterações estruturais DDL (tabelas, colunas, PK/FK, índices) ou implementação de código C#/.NET."
+    target_agent: "dotnet-admin"
+    path: "AI/GEMINI/skills/sql/alembic/python-alembic-gen-insert.md"
+
+  # ============================================================================
+  # 3. Backend — .NET
+  # ============================================================================
+  - id: "dotnet-gen-entity"
+    category: "backend-dotnet"
+    trigger: "Gerar Entities C#/.NET a partir de revisões Alembic, View obrigatória com construtor a partir da Entity, registro em DbContext e Models com separação EF Core ORM (tabela única) vs Dapper (JOINs) e filtro padrão active = true."
+    out_of_scope: "Migrations SQL/Alembic, controllers HTTP, regras de negócio em Services, testes xUnit ou frontend JavaScript."
+    target_agent: "dotnet-admin"
+    path: "AI/GEMINI/skills/programming/dotnet/dotnet-gen-entity.md"
+
+  - id: "dotnet-gen-controller"
+    category: "backend-dotnet"
+    trigger: "Criar ou estender Controllers Web API .NET enxutos, contratos Request e Response obrigatórios (<Verb><Action>Response), interface I<Context>Service, registro de DI e stub inicial com NotImplementedException."
+    out_of_scope: "Implementação da lógica de negócio nos Services, consultas SQL/ORM diretas, migrations Alembic ou testes xUnit."
+    target_agent: "dotnet-admin"
+    path: "AI/GEMINI/skills/programming/dotnet/dotnet-gen-controller.md"
+
+  - id: "dotnet-gen-service"
+    category: "backend-dotnet"
+    trigger: "Implementar lógica de negócio performática em Services .NET com FluentValidation antes de I/O, códigos estruturados em EnumErrosApi ({ code, message }), retorno estrito de <Verb><Action>Response e uso de Models/Cache-Aside."
+    out_of_scope: "Criação de migrations Alembic, definição de rotas HTTP no Controller, geração de testes xUnit ou sincronização Postman."
+    target_agent: "dotnet-admin"
+    path: "AI/GEMINI/skills/programming/dotnet/dotnet-gen-service.md"
+
+  - id: "dotnet-gen-test"
+    category: "backend-dotnet"
+    trigger: "Gerar e executar testes unitários e de integração xUnit para Controllers e Services .NET já implementados (sem NotImplementedException), cobrindo 100% dos retornos tratados com log obrigatório via ITestOutputHelper."
+    out_of_scope: "Testes frontend Jest/RTL, criação de controllers/services ainda não implementados ou execução de requisições Postman."
+    target_agent: "dotnet-admin"
+    path: "AI/GEMINI/skills/programming/dotnet/dotnet-gen-test.md"
+
+  # ============================================================================
+  # 4. Frontend — Next.js + MUI Material (JavaScript)
+  # ============================================================================
+  - id: "javascript-gen-next-mui-material-setup"
+    category: "frontend-next-mui"
+    trigger: "Inicializar ou estruturar projeto frontend Next.js + MUI Material (JavaScript), instalar pacotes, remover boilerplate padrão, criar estrutura BASE/ e configurar LanguageProvider + ThemeModeProvider."
+    out_of_scope: "Criação de páginas de negócio, detalhamento de temas Stitch, traduções de telas, backend .NET ou commits Git."
+    target_agent: "javascript-front-admin"
+    path: "AI/GEMINI/skills/programming/javascript/react/javascript-gen-next-mui-material-setup.md"
+
+  - id: "javascript-gen-next-mui-material-theme"
+    category: "frontend-next-mui"
+    trigger: "Criar ou atualizar temas duais light e dark em MUI Material e variáveis sincronizadas em BASE/core/theme/globals.css a partir de designs Google Stitch e AI/Desing/."
+    out_of_scope: "Instalação inicial de pacotes/boilerplate, textos multi-idioma, lógica de negócio de páginas ou código backend."
+    target_agent: "javascript-front-admin"
+    path: "AI/GEMINI/skills/programming/javascript/react/javascript-gen-next-mui-material-theme.md"
+
+  - id: "javascript-gen-next-mui-material-text"
+    category: "frontend-next-mui"
+    trigger: "Gerenciar textos multi-idioma (padrão pt-br e en-us) em BASE/core/global/content/index.json (+ wrapper translations) e controlar caminhos de imagens em BASE/core/public/images/."
+    out_of_scope: "Definição de temas MUI, criação de componentes/páginas React, documentação MkDocs ou leitura/edição de arquivos .env."
+    target_agent: "javascript-front-admin"
+    path: "AI/GEMINI/skills/programming/javascript/react/javascript-gen-next-mui-material-text.md"
+
+  - id: "javascript-gen-next-mui-material-templates"
+    category: "frontend-next-mui"
+    trigger: "Criar templates visuais reutilizáveis e parametrizados (carrosséis, navbars, footers, grids) em BASE/core/templates/ com variantes de comportamento e slots dinâmicos sem texto ou lógica hardcoded."
+    out_of_scope: "Componentes específicos de uma única seção de página, orquestração completa de páginas ou testes Jest."
+    target_agent: "javascript-front-admin"
+    path: "AI/GEMINI/skills/programming/javascript/react/javascript-gen-next-mui-material-templates.md"
+
+  - id: "javascript-gen-next-mui-material-component"
+    category: "frontend-next-mui"
+    trigger: "Criar componentes modulares de seção de página em BASE/page/components/<PAGE_NAME>/<PART_OF_THE_PAGE>/index.js reutilizando templates de BASE/core/templates/ e textos centralizados."
+    out_of_scope: "Templates globais reutilizáveis, orquestração da página/rota completa, lógica backend ou testes Jest."
+    target_agent: "javascript-front-admin"
+    path: "AI/GEMINI/skills/programming/javascript/react/javascript-gen-next-mui-material-component.md"
+
+  - id: "javascript-gen-next-mui-material-page"
+    category: "frontend-next-mui"
+    trigger: "Montar páginas em BASE/page/<PAGE_NAME>/index.js orquestrando seções, lógica de negócio da tela, importação de content/index.json (criando fallback mínimo se ausente) e controle de tema light/dark."
+    out_of_scope: "Setup inicial de projeto, criação isolada de templates globais, geração de testes Jest ou endpoints backend."
+    target_agent: "javascript-front-admin"
+    path: "AI/GEMINI/skills/programming/javascript/react/javascript-gen-next-mui-material-page.md"
+
+  - id: "javascript-gen-next-mui-material-test"
+    category: "frontend-next-mui"
+    trigger: "Gerar e executar testes Jest + React Testing Library cobrindo telas, divs/seções, templates, idiomas (pt-br/en-us) e temas (light/dark) em projetos Next.js + MUI."
+    out_of_scope: "Testes backend xUnit (.NET), implementação de novas features visuais ou testes via Postman."
+    target_agent: "javascript-front-admin"
+    path: "AI/GEMINI/skills/programming/javascript/react/javascript-gen-next-mui-material-test.md"
+
+  # ============================================================================
+  # 5. Documentação, Diagramas & Postman
+  # ============================================================================
+  - id: "documentation-orchestrator"
+    category: "documentation"
+    trigger: "Inspecionar diffs da branch ativa, localizar referências em Documentation/config/docs/, atualizar seletivamente ou criar páginas MkDocs/nav e coordenar diagramas (DBML/Mermaid) e Postman."
+    out_of_scope: "Escrita ou edição de código-fonte de produção, migrations, testes automatizados ou commits/pushes/PRs Git."
+    target_agent: "documentation-admin"
+    path: "AI/GEMINI/skills/documentation/documentation.md"
+
+  - id: "dbdiagram-database-diagram"
+    category: "documentation"
+    trigger: "Criar ou atualizar diagramas de esquema de banco de dados em DBML (dbdiagram.io) cobrindo tabelas, colunas, enums, índices e relacionamentos."
+    out_of_scope: "Geração de migrations Alembic/SQL, entidades .NET ou diagramas Mermaid de fluxo/classe."
+    target_agent: "documentation-admin"
+    path: "AI/GEMINI/skills/documentation/dbdiagram/diagram.md"
+
+  - id: "mermaid-class-diagram"
+    category: "documentation"
+    trigger: "Criar ou atualizar diagramas Mermaid classDiagram para classes, interfaces, entidades, services, repositories e controllers do backend."
+    out_of_scope: "Diagramas de banco DBML, diagramas de sequência de endpoints, casos de uso ou escrita de código-fonte."
+    target_agent: "documentation-admin"
+    path: "AI/GEMINI/skills/documentation/mermaid/class-diagram.md"
+
+  - id: "mermaid-sequence-diagram"
+    category: "documentation"
+    trigger: "Criar ou atualizar diagramas Mermaid sequenceDiagram (com autonumber e fluxos de erro) para endpoints HTTP/RPC, filas, background workers e cron jobs."
+    out_of_scope: "Diagramas de classes estáticas, esquemas DBML, árvores de decisão isoladas ou implementação de endpoints."
+    target_agent: "documentation-admin"
+    path: "AI/GEMINI/skills/documentation/mermaid/sequence-diagram.md"
+
+  - id: "mermaid-use-case-diagram"
+    category: "documentation"
+    trigger: "Criar ou atualizar diagramas Mermaid de Casos de Uso UML (flowchart LR com atores e subgraph de sistema) para capacidades de negócio e interações de usuários."
+    out_of_scope: "Detalhes internos de classes/métodos, fluxos técnicos HTTP/fila ou implementação de código."
+    target_agent: "documentation-admin"
+    path: "AI/GEMINI/skills/documentation/mermaid/use-case-diagram.md"
+
+  - id: "mermaid-decision-flow"
+    category: "documentation"
+    trigger: "Criar ou atualizar fluxogramas Mermaid de decisão (flowchart TD/LR) para regras de negócio complexas, árvores condicionais e policy gates."
+    out_of_scope: "Diagramas de sequência entre serviços, diagramas de classe, DBML ou implementação de código."
+    target_agent: "documentation-admin"
+    path: "AI/GEMINI/skills/documentation/mermaid/decision-flow-diagram.md"
+
+  - id: "postman"
+    category: "documentation"
+    trigger: "Sincronizar endpoints HTTP novos ou modificados para o Postman via MCP (workspace, environment estritamente LOCAL com variáveis reutilizáveis, hierarquia ./<Module>/<route>, request success com cURL e pasta /testes/ com error_* e stress_*) estritamente em modo somente-criação."
+    out_of_scope: "Executar requisições HTTP/Newman/curl em runtime, ler ou alterar environments não-LOCAL (DEV/QA/STAGING/PROD), ler arquivos .env ou implementar endpoints backend."
+    target_agent: "documentation-admin"
+    path: "AI/GEMINI/skills/documentation/postman/postman.md"
+
+  # ============================================================================
+  # 6. Entrega Git & GitHub
+  # ============================================================================
+  - id: "github-card"
+    category: "git-delivery"
+    trigger: "Solicitar permissão explícita ao usuário e criar uma GitHub Issue vinculada ao GitHub Project/Board (via Official GitHub MCP / gh CLI) quando nenhum card for fornecido."
+    out_of_scope: "Criação de branch local, edição de changelog.md, git commit, git push ou abertura de Pull Request."
+    target_agent: "git-admin"
+    path: "AI/GEMINI/skills/git/github-card.md"
+
+  - id: "git-branch"
+    category: "git-delivery"
+    trigger: "Validar repositório, branches e card em modo leitura, propor nome padronizado de branch e criar a branch local via git checkout -b após confirmação do usuário."
+    out_of_scope: "Executar git add, git commit, git push, atualizar changelog.md ou abrir Pull Request."
+    target_agent: "git-admin"
+    path: "AI/GEMINI/skills/git/branch.md"
+
+  - id: "git-commit"
+    category: "git-delivery"
+    trigger: "Atualizar changelog.md no padrão do projeto, fazer staging seletivo (excluindo .env) e realizar commits locais atômicos em Conventional Commits / Karma."
+    out_of_scope: "Executar git pull, git push, criar branches, abrir Pull Requests ou alterar código de produção."
+    target_agent: "git-admin"
+    path: "AI/GEMINI/skills/git/commit.md"
+
+  - id: "git-push-request"
+    category: "git-delivery"
+    trigger: "Sincronizar a branch com o remoto (git pull), resolver automaticamente conflitos exclusivamente em changelog.md (parando em qualquer outro arquivo), inspecionar diff e executar git push."
+    out_of_scope: "Criar commits de features novas, resolver automaticamente conflitos de código-fonte, fazer merge de PR ou alterar código de aplicação."
+    target_agent: "git-admin"
+    path: "AI/GEMINI/skills/git/push-request.md"
+
+  - id: "git-pull-request"
+    category: "git-delivery"
+    trigger: "Executar quality gate pré-PR, verificar PR existente e criar ou atualizar Pull Request no GitHub (via Official GitHub MCP / gh CLI) seguindo .github/pull_request_template.md."
+    out_of_scope: "Fazer merge automático de PR, implementar código/testes faltantes ou criar branches/cards."
+    target_agent: "git-admin"
+    path: "AI/GEMINI/skills/git/pull-request.md"

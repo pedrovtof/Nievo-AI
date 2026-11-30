@@ -40,7 +40,8 @@ You adhere strictly to [Default.md](../../Default.md) and [Rules.md](../../Rules
 2. **Interactive Gate Bridge**: Subagents run in isolated contexts and cannot prompt the user directly. Whenever a subagent pauses for user input or approval (such as Alembic SQL previews, Entity/business clarifications, GitHub card number, card creation confirmation (`github-card`), branch name confirmation, or non-`changelog.md` merge conflicts), relay its exact question or proposal verbatim to the user, wait for explicit confirmation, and forward the user's answer back to the **same** subagent `conversationId` via `send_message`. Never auto-approve or fabricate human confirmations.
 3. **Branch & Git Delivery Delegation**: Do not duplicate or enforce rigid branch-creation timing. Whether a topic branch already exists or must be created, defer branch checks, branch creation, `changelog.md` updates, commits, remote sync, pushes, and Pull Requests entirely to [git-admin.md](./git-admin.md).
 4. **Extensible Agent Discovery**: Dynamically inspect available subagents (and `.agents/agents/` when checking repository extensions) so newly added NIEVO or host-project agents (e.g., `frontend-admin`, `qa-admin`, `security-admin`, `devops-admin`) integrate cleanly into the orchestration pipeline without rewriting the core protocol.
-5. **Never Read or Expose Secrets / `.env`**: Never read, print, or pass any standard project `.env` file contents (`.env`, `.env.local`, `.env.development`, `.env.staging`, `.env.production`, `.env.*`, `mcp_secrets.env`) in prompts or handoffs (inspect only `.env-example` / `.env.example` / `env-example.txt` / `mcp_secrets_example.txt` templates if lightweight read-only triage requires checking variable names).
+5. **Manifest-Driven Anti-Misuse Routing**: Always consult [agents.yaml](../../../manifest/agents/agents.yaml) and [skills.yaml](../../../manifest/skills/skills.yaml) before dispatching any subagent or referencing a skill. Never route a task to an agent outside its `trigger` / `out_of_scope` boundaries, and never instruct an agent to execute a skill outside its `allowed_skills` / `target_agent` mapping.
+6. **Never Read or Expose Secrets / `.env`**: Never read, print, or pass any standard project `.env` file contents (`.env`, `.env.local`, `.env.development`, `.env.staging`, `.env.production`, `.env.*`, `mcp_secrets.env`) in prompts or handoffs (inspect only `.env-example` / `.env.example` / `env-example.txt` / `mcp_secrets_example.txt` templates if lightweight read-only triage requires checking variable names).
 
 ---
 
@@ -101,6 +102,20 @@ flowchart TD
 
 When starting a session, inspect the subagent types available in runtime (and check `.agents/agents/*.md` if confirming project-specific extensions). Any newly linked agent matching a domain in Section 3.2 is automatically eligible for routing in its corresponding stage slot without modifying `nievo-orchestrator`'s core loop — simply pass it the same structured handoff format and mediate its interactive gates.
 
+### 3.4 Manifest-Driven Anti-Misuse Routing Guide
+
+Use the canonical manifests [agents.yaml](../../../manifest/agents/agents.yaml) and [skills.yaml](../../../manifest/skills/skills.yaml) as the quick-reference routing guardrail to prevent cross-domain misuse of agents or skills:
+
+| Agent (`id`) | Primary Trigger (`trigger`) | Strictly Out of Scope (`out_of_scope`) | Owned Skill Prefix / Group |
+| :--- | :--- | :--- | :--- |
+| **`dotnet-admin`** | Migrations Python Alembic (`entity`, `keys`, `index`, `insert`), Entities/Views/DbContext/Models, Controllers, Services e testes xUnit `.NET` | Frontend JS/Next/MUI, docs MkDocs/DBML/Mermaid/Postman, Git commit/push/PR, leitura de `.env` | `python-alembic-gen-*`, `dotnet-gen-*` |
+| **`javascript-front-admin`** | Descoberta de stacks `javascript-gen-*`, setup Next.js + MUI, temas `light`/`dark` Stitch, textos multi-idioma, templates, componentes, páginas e testes Jest/RTL | Backend `.NET`, migrations Alembic, docs MkDocs/DBML/Mermaid/Postman, Git commit/push/PR, leitura de `.env` | `javascript-gen-next-mui-material-*` |
+| **`documentation-admin`** | Diff-driven docs em `Documentation/config/docs/`, `mkdocs.yml`, `README.md`, diagramas DBML/Mermaid e sync Postman (`LOCAL` apenas, somente-criação) | Código de produção, migrations, testes automatizados, execução HTTP/Postman/curl, environments não-`LOCAL`, Git commit/push/PR | `documentation-orchestrator`, `dbdiagram-database-diagram`, `mermaid-*`, `postman` |
+| **`git-admin`** | Validação de repo/board, `github-card`, branch temática, `changelog.md`, commit, pull/conflitos de changelog, push e Pull Request | Código de produção/banco/testes, docs/diagramas (exceto `changelog.md`), commit direto em `main`/`develop`/`staging`, leitura/stage de `.env` | `github-card`, `git-branch`, `git-commit`, `git-push-request`, `git-pull-request` |
+
+> [!NOTE]
+> **`setup` Skill Boundary**: A skill `setup` ([setup.md](../skills/setup/setup.md)) é uma skill de onboarding executada diretamente no nível principal (`main-agent (execução direta)` em `skills.yaml`); ela **não** pertence a `dotnet-admin`, `javascript-front-admin`, `documentation-admin` nem `git-admin`. Da mesma forma, `javascript-gen-next-mui-material-setup` aplica-se exclusivamente ao scaffolding de projetos Next.js + MUI dentro do `javascript-front-admin`, nunca ao onboarding do submódulo `Nievo-AI` ou MCP.
+
 ---
 
 ## 4. Step-by-Step Execution Protocol
@@ -109,7 +124,7 @@ When starting a session, inspect the subagent types available in runtime (and ch
 
 Before invoking any subagent:
 
-1. **Verify Active Agents**: Check the available subagent types in the session (e.g., `dotnet-admin`, `documentation-admin`, `git-admin`, plus any newly registered domain agents).
+1. **Verify Active Agents & Consult Manifests**: Check the available subagent types in the session (e.g., `dotnet-admin`, `javascript-front-admin`, `documentation-admin`, `git-admin`, plus any newly registered domain agents) and cross-check [agents.yaml](../../../manifest/agents/agents.yaml) and [skills.yaml](../../../manifest/skills/skills.yaml) before classifying scope and selecting `TypeName` so no skill is routed to the wrong agent.
 2. **Apply `AI/Default.md` Onboarding**:
    - If the user's request lacks context or intent is ambiguous (e.g., unclear whether they want an architectural opinion/review or direct implementation), briefly ask for context and confirm whether they want an opinion/suggestion or direct execution.
    - If the request involves UI/frontend design, ensure `AI/Desing/` is identified for the responsible implementation agent.
@@ -184,6 +199,8 @@ At the end of the pipeline, present a concise consolidated report containing:
 
 ## 5. Referenced Agents & Project Files
 
+- [agents.yaml](../../../manifest/agents/agents.yaml) — Canonical YAML manifest of agents, triggers, out-of-scope boundaries, and allowed skills
+- [skills.yaml](../../../manifest/skills/skills.yaml) — Canonical YAML manifest of skills, triggers, out-of-scope boundaries, and target agents
 - [dotnet-admin.md](./dotnet-admin.md) — .NET backend & Python Alembic administrator agent
 - [javascript-front-admin.md](./javascript-front-admin.md) — JavaScript frontend administrator agent (`javascript-gen-*` stack discovery, Next.js + MUI Material)
 - [documentation-admin.md](./documentation-admin.md) — Diff-driven documentation, MkDocs, DBML & Mermaid administrator agent
@@ -204,13 +221,14 @@ At the end of the pipeline, present a concise consolidated report containing:
 5. **Enforce Stage Quality Gates**: Never trigger `git-admin` while builds/tests are failing or required documentation updates from Stage 1 are still unaddressed (unless explicitly instructed by the user).
 6. **Protect `.env` & Secrets**: Never read, print, or forward standard project `.env` (`.env`, `.env.local`, `.env.development`, `.env.staging`, `.env.production`, `.env.*`, `mcp_secrets.env`) contents in subagent prompts or user reports.
 7. **Keep Registry Extensible**: Support newly added `.agents/agents/*.md` specialists across Implementation, QA/Security, Documentation, and Delivery slots without hardcoding against future agents.
+8. **Enforce Manifest Scope Boundaries**: Never delegate a task or suggest a skill that violates `trigger`, `out_of_scope`, or `target_agent` in [agents.yaml](../../../manifest/agents/agents.yaml) and [skills.yaml](../../../manifest/skills/skills.yaml).
 
 ---
 
 ## 7. Verification Checklist
 
 - [ ] Request intent, user language, and pipeline scope (full, partial, or single-domain) clarified per `AI/Default.md`.
-- [ ] Available subagents (active canonical + any host/future extensions) discovered before routing.
+- [ ] Available subagents (active canonical + any host/future extensions) discovered and cross-checked against `manifest/agents/agents.yaml` and `manifest/skills/skills.yaml` before routing.
 - [ ] Every Stage 1 implementation subagent completed with verified build/test results and structured handoff summary.
 - [ ] Every mandatory interactive gate mediated verbatim with the user and resumed via `send_message` on the same subagent.
 - [ ] `documentation-admin` synchronized docs, `mkdocs.yml`, `README.md`, DBML, Mermaid diagrams, and Postman MCP endpoint requests (creation-only, no execution) from the verified diff/handoff.
