@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-14 - [FIX] - Enforce mandatory non-empty Postman request URLs, schema-aware payloads, and read-only post-upsert URL audit
+
+Detalhes:
+
+- Fix AI/GEMINI/skills/documentation/postman/postman.md to require explicit non-empty URLs on 100% of Postman requests (success, error_*, stress_*), replace incomplete JSON examples with valid Collection v2.1.0 request.url schemas (raw + host/port/path/query/variable), document Collection v2.1.0 vs. flat granular API top-level url payload schemas, and enforce a pre-upsert URL completeness gate plus read-only post-upsert audit (getCollection/getCollectionRequest) with self-repair - pedrovotf - 2026-12-14 - #19 - PENDING
+- Synchronize mandatory Postman request URL and read-only post-upsert verification rules across AI/GEMINI/agents/documentation-admin.md, AI/GEMINI/skills/documentation/documentation.md, AI/Rules.md, manifest/skills/skills.yaml, and README.md - pedrovotf - 2026-12-14 - #19 - PENDING
+
 2026-12-14 - [FIX] - Enforce true nested single-segment Postman folder chains, case-insensitive deduplication, and semantic action_name folders
 
 Detalhes:

@@ -52,7 +52,7 @@ Inspect the diff and map every changed element to its corresponding diagram doma
 | :--- | :--- | :--- |
 | Backend Classes, Interfaces, Entities, Services, Repositories | [class-diagram.md](./mermaid/class-diagram.md) | Mermaid `classDiagram` |
 | REST Endpoints, HTTP Controllers, Route Handlers | [sequence-diagram.md](./mermaid/sequence-diagram.md) | Mermaid `sequenceDiagram` |
-| REST / HTTP Endpoints (Localhost + `cURL` + `/testes/`) | [postman.md](./postman/postman.md) | Postman Workspace, nested single-segment folder chain `<module> -> <route segments> -> <action_name>` (`success` & `testes` via MCP, creation-only) |
+| REST / HTTP Endpoints (Localhost + `cURL` + `/testes/`) | [postman.md](./postman/postman.md) | Postman Workspace, nested single-segment folder chain `<module> -> <route segments> -> <action_name>` (`success` & `testes` with verified non-empty URLs via MCP, creation-only) |
 | Background Workers, Queue Consumers, Cron Jobs | [sequence-diagram.md](./mermaid/sequence-diagram.md) | Mermaid `sequenceDiagram` |
 | Database Migrations, Models, Tables, Columns, Relations | [diagram.md](./dbdiagram/diagram.md) | DBML / dbdiagram.io |
 | Use Cases, User Journeys, Actor Permissions | [use-case-diagram.md](./mermaid/use-case-diagram.md) | Mermaid `flowchart LR` |
@@ -161,5 +161,5 @@ Before completing documentation tasks, confirm:
 - [ ] Created new documentation files for previously undocumented components.
 - [ ] Verified `Documentation/config/mkdocs.yml` contains navigation entries for any new files.
 - [ ] Verified all diagram blocks have valid Mermaid or DBML syntax without unescaped characters.
-- [ ] Synchronized any newly created or modified HTTP endpoints via [postman.md](./postman/postman.md) (`LOCAL` Postman environment only, `success` + `/testes/` via Postman MCP or JSON/`cURL` fallback), strictly without executing requests.
+- [ ] Synchronized any newly created or modified HTTP endpoints via [postman.md](./postman/postman.md) (`LOCAL` Postman environment only, `success` + `/testes/` with 100% verified non-empty URLs via read-only post-upsert audit or JSON/`cURL` fallback), strictly without executing requests.
 - [ ] Never read any standard project `.env` files (`.env`, `.env.local`, `.env.development`, `.env.staging`, `.env.production`, `.env.*`, `mcp_secrets.env`); inspect only `.env-example` / `.env.example` / `env-example.txt` / `mcp_secrets_example.txt` templates when needed.
