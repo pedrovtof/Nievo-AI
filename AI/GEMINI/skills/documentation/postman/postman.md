@@ -5,10 +5,14 @@ description: >-
   modified HTTP endpoints to Postman workspaces, maintaining a workspace LOCAL
   environment (auto-created if absent) with reusable variables (host_<module>,
   host_port_<module>, bearer_token_<module>, default_page, default_page_size),
-  language-agnostic ./<Module>/<endpoint-path> folder hierarchies, cURL-documented
+  true nested single-segment Postman folder hierarchies (<module> ->
+  <route segments> -> <action_name> with zero slashes in folder names,
+  case-insensitive deduplication, and no HTTP-verb folders), cURL-documented
   success requests (with non-idempotency notes), and /testes/ ENUM-driven error
   (error_<enum_name>_<status>) and stress (stress_<scenario>_<status>)
-  requests — strictly creation-only without executing requests.
+  requests — executed fully autonomously without user review/confirmation gates
+  (preferring atomic Collection v2.1.0 upserts) and strictly creation-only
+  without executing requests.
 ---
 
 # Postman Endpoint Synchronization Skill (`postman`)
@@ -20,8 +24,9 @@ This skill defines the standard protocol for automatically registering and updat
 It operates primarily when triggered by the documentation workflow ([documentation.md](../documentation.md) / [documentation-admin.md](../../../agents/documentation-admin.md)) — for example, right after endpoint creation or before committing — and may also be invoked directly as a standalone skill.
 
 > [!IMPORTANT]
-> **Strict Creation-Only, `LOCAL`-Only Environment & Zero `.env` Boundary**:
+> **Strict Creation-Only, `LOCAL`-Only Environment, Autonomous Execution & Zero `.env` Boundary**:
 > - This skill **ONLY creates and updates** Postman artifacts (workspaces, the `LOCAL` environment, collections, folders, requests, payloads, `cURL` descriptions, and static `pm.test(...)` assertion metadata).
+> - **Fully Autonomous / Non-Interactive Execution (No Confirmation Gates)**: Never pause, prompt, or ask the user for review, approval, or confirmation before creating or updating Postman workspaces, the `LOCAL` environment, collections, folders, `success` requests, or `/testes/` (`error_*` / `stress_*`) tests. Execute the full creation-only sync automatically (preferring a single atomic Collection v2.1.0 upsert) and report the summary only at the end.
 > - **Strict `LOCAL`-Only Postman Environment Isolation**: This skill may **ONLY** read (`getEnvironment`) and update (`putEnvironment` / `updateEnvironment`) the Postman environment named **`LOCAL`**. It **MUST NEVER** read, inspect, copy variables/tokens from, or modify any other Postman environment (`DEV`, `QA`, `HML`, `HOMOLOG`, `STAGING`, `PROD`, `PRODUCTION`, or any non-`LOCAL` environment).
 > - **Zero `.env` Reads**: It **MUST NEVER** read any standard project `.env` file (`.env`, `.env.local`, `.env.development`, `.env.staging`, `.env.production`, `.env.*`, `mcp_secrets.env`).
 > - **No Execution / No Runtime Validation**: It **MUST NEVER execute HTTP requests or validate runtime responses**: do **not** run `curl`, `wget`, `httpie`, `Invoke-RestMethod`, `Invoke-WebRequest`, Postman Collection Runner, Newman, MCP `run*` tools, or start local application servers. Runtime validation belongs strictly to the developer or automated test suites (`dotnet test`, `pytest`, etc.), never to `postman`.
@@ -54,9 +59,9 @@ When configured, `postman` interacts with Postman through the **`postman`** serv
 | **Create workspace** | `createWorkspace` | Create the project workspace automatically when absent (`type: "personal"` or `"team"` per project context). |
 | **Manage `LOCAL` environment** | `getEnvironments`, `getEnvironment`, `createEnvironment`, `putEnvironment` / `updateEnvironment` | Filter `getEnvironments` strictly for `name == "LOCAL"`; create `LOCAL` if missing, or read **only** `LOCAL` via `getEnvironment` before `putEnvironment` to preserve existing variables. **Never** call `getEnvironment` or mutate any non-`LOCAL` environment. |
 | **List & inspect collections** | `getCollections`, `getCollection` | Locate the target collection inside the workspace and inspect existing folders/requests to avoid duplicates. |
-| **Create or replace collection** | `createCollection`, `putCollection` | Create the collection if missing, or perform structured Collection v2.1.0 upserts when granular folder/request tools are unavailable. |
-| **Create folder hierarchy** | `createCollectionFolder` | Build the language-agnostic `./<Module>/<endpoint-path>` and `/testes/` folder hierarchy. |
-| **Create or update requests** | `createCollectionRequest`, `updateCollectionRequest` | Create or update `success`, `error_<enum_name>_<status>`, and `stress_<scenario>_<status>` items targeting `localhost`. |
+| **Create or replace collection (Preferred Atomic Upsert Path)** | `createCollection`, `putCollection` | Build and merge a true nested Collection v2.1.0 JSON `item` tree where every folder `name` is a single path segment (never containing `/`), deduplicate existing sibling folders case-insensitively (ignoring trailing slashes), and group each endpoint under its semantic `<action_name>` folder (`success` + `testes`) — preserving all unrelated existing collection items from `getCollection` — and persist in **one** `putCollection` (or `createCollection`) call to avoid repetitive per-test write prompts. |
+| **Create folder hierarchy (Granular Fallback Path)** | `createCollectionFolder` | Fallback path when `putCollection` is unavailable or `getCollection` is truncated due to collection size; create **one single-segment folder per call** chained via the parent folder ID (never passing a slash-joined path like `Core/api/public/v1/User/banks` as a folder `name`), reusing existing folders case-insensitively across `<module> -> <route segments> -> <action_name> -> testes` without asking the user between items. |
+| **Create or update requests (Granular Fallback Path)** | `createCollectionRequest`, `updateCollectionRequest` | Fallback path when `putCollection` is unavailable or `getCollection` is truncated; create or update `success`, `error_<enum_name>_<status>`, and `stress_<scenario>_<status>` items targeting `localhost` continuously without user confirmation gates. |
 
 ### 2.3 Forbidden Tools, Commands & Environment Reads
 
@@ -87,15 +92,14 @@ flowchart TD
 
     env_check -- "No" --> create_env["3B. Create LOCAL Environment with Reusable Variables"]
     env_check -- "Yes" --> merge_env["3C. Read ONLY LOCAL via getEnvironment & Non-Destructively Merge Missing Reusable Vars"]
-    create_env --> resolve_col["4. Inspect Collections & Resolve ./<Module> Root"]
+    create_env --> resolve_col["4. Inspect Collections & Resolve Nested Chain (module -> route segments -> action_name, Case-Insensitive Deduplication)"]
     merge_env --> resolve_col
 
-    resolve_col --> ensure_tree["5. Ensure Nested Route Folders (e.g. ./Core/public/admin/user/v1/create)"]
-    ensure_tree --> upsert_success["6. Upsert 'success' Request ({{host_*}}:{{host_port_*}}, cURL, Non-Idempotency Note)"]
-    upsert_success --> ensure_testes["7. Ensure '/testes/' Subfolder Inside Endpoint Folder"]
-    ensure_testes --> upsert_errors["8. Upsert 'error_<enum_name>_<status>' for Every Mapped Error"]
-    upsert_errors --> upsert_stress["9. Upsert 'stress_<scenario>_<status>' Pressure Tests"]
-    upsert_stress --> finish(["End: Report Workspace, LOCAL Env, Paths & cURLs (No Execution)"])
+    resolve_col --> atomic_check{"Atomic putCollection / createCollection Available?"}
+    atomic_check -- "Yes (Preferred)" --> batch_upsert["5. Batch Merge Nested Single-Segment Tree & Upsert Collection Atomically (success + testes/, Zero Slashes, Zero Prompts)"]
+    atomic_check -- "No / Truncated Fallback" --> fallback_tree["5B. Autonomous Granular Upsert: One Folder Segment per Call + success + testes/ (Zero Slashes, Zero Prompts)"]
+    batch_upsert --> finish(["End: Report Workspace, LOCAL Env, Paths & cURLs (No Execution)"])
+    fallback_tree --> finish
 ```
 
 ---
@@ -108,35 +112,102 @@ flowchart TD
 - Query `getWorkspaces` (case-insensitive normalization check to avoid duplicate workspaces such as `nievo-portal` vs. `Nievo-portal`).
 - If no matching workspace exists, create it automatically via `createWorkspace` before creating any collection or folder.
 
-### 4.2 Language-Agnostic Module Folder (`./<Module>`)
+### 4.2 Language-Agnostic Module Root Folder (`<module>`)
 
-Every endpoint lives under a top-level folder equivalent to its bounded module/project name (`./<Module>`), **regardless of programming language or framework**, by stripping the project/workspace prefix and generic structural directories (`src`, `apps`, `services`, `packages`, `Code`, `modules`):
+Every endpoint lives under a top-level single-segment root folder equivalent to its bounded module/project name (`<module>`, never containing `/` or `./` in the Postman folder `name`), **regardless of programming language or framework**, by stripping the project/workspace prefix and generic structural directories (`src`, `apps`, `services`, `packages`, `Code`, `modules`):
 
-| Stack / Language | Raw Project / Package / Directory | Resolved Postman Folder |
+| Stack / Language | Raw Project / Package / Directory | Resolved Postman Root Folder |
 | :--- | :--- | :--- |
-| **.NET** | `Nievo.Portal.Core`, `Code/Nievo.Portal.Core` | `./Core` |
-| **.NET** | `Nievo.Portal.Auth.Api` | `./Auth` *(or `./Auth.Api` if distinct sub-APIs exist)* |
-| **Python (FastAPI / Django / Flask)** | `services/core`, `apps/billing`, `nievo_portal/core` | `./Core`, `./Billing` |
-| **Node.js / TypeScript (NestJS / Express)** | `apps/core`, `packages/payments`, `nievo-portal-core` | `./Core`, `./Payments` |
-| **Java / Kotlin (Spring Boot)** | `com.nievo.portal.core`, `modules/core` | `./Core` |
-| **Go** | `cmd/core`, `internal/core`, `services/core` | `./Core` |
+| **.NET** | `Nievo.Portal.Core`, `Code/Nievo.Portal.Core` | `core` *(or existing `Core` if already present)* |
+| **.NET** | `Nievo.Portal.Auth.Api` | `auth` *(or `auth_api` if distinct sub-APIs exist)* |
+| **Python (FastAPI / Django / Flask)** | `services/core`, `apps/billing`, `nievo_portal/core` | `core`, `billing` |
+| **Node.js / TypeScript (NestJS / Express)** | `apps/core`, `packages/payments`, `nievo-portal-core` | `core`, `payments` |
+| **Java / Kotlin (Spring Boot)** | `com.nievo.portal.core`, `modules/core` | `core` |
+| **Go** | `cmd/core`, `internal/core`, `services/core` | `core` |
 
-*(For single-module repositories where no sub-module segmentation exists, use `./Api` or the primary service folder name consistently.)*
+*(Match existing root folder names **case-insensitively** — e.g., if the collection already has `Core`, reuse that `Core` folder rather than creating a second `core` sibling. For single-module repositories where no sub-module segmentation exists, use `api` or the primary service folder name consistently.)*
 
 ### 4.3 Collection vs. Module Folder Handling
 
-1. **Default Layout**: Inside Workspace `<ProjectName>`, locate or create the collection `<ProjectName>` (e.g., `Nievo-portal`), then place the module folder (`Core`) at the collection root followed by the nested route path (`./Core/public/admin/user/v1/create`).
-2. **Compatibility Layout**: If the target workspace already contains a dedicated collection explicitly named `<Module>` (e.g., a collection named `Core`), reuse that collection and create the route hierarchy directly at its root (`public/admin/user/v1/create`) to avoid redundant `Core/Core` nesting.
+1. **Default Layout**: Inside Workspace `<ProjectName>`, locate or create the collection `<ProjectName>` (e.g., `Nievo-portal`), then build a true nested chain of single-segment folders starting at `<module>` (`core` -> `api` -> `public` -> `v1` -> `User` -> `banks` -> `create_user_bank`).
+2. **Compatibility Layout**: If the target workspace already contains a dedicated collection matching `<module>` (case-insensitive, e.g., a collection named `Core` or `core`), reuse that collection and start the route-segment folder chain directly at its root (`api` -> `public` -> `v1` -> `User` -> `banks` -> `create_user_bank`) to avoid redundant `core -> core` nesting.
 
-### 4.4 Endpoint Route Nesting & HTTP Method Collisions
+### 4.4 Strict Nested Folder Chain, Deduplication & Semantic Action Folders (Zero Slashes, Zero HTTP-Verb Folders)
 
-- Normalize the endpoint's full HTTP route (combining controller/router prefix + action route, trimming leading/trailing slashes):
-  - Example: `public/admin/user/v1/create` becomes nested folders:
-    `Core` -> `public` -> `admin` -> `user` -> `v1` -> `create`.
-- **Path Parameters**: Preserve parameter segments cleanly as named folders (e.g., `{id}` or `:id` -> folder `{id}` or `by-id`, matching existing collection conventions if present).
-- **Multiple HTTP Methods on the Same Path**:
-  - If an endpoint folder (e.g., `v1/users`) hosts only one method, use `success` directly.
-  - If multiple methods share the exact same route path (e.g., `GET` and `POST` on `/v1/users`), group by method (`GET/success`, `POST/success`) or prefix cleanly only when a collision exists, without overwriting existing methods.
+Follow these four non-negotiable structural rules whenever building or updating Postman folders:
+
+1. **True Nested Single-Segment Folder Chain (Zero `/` in Folder Names)**:
+   - Normalize the endpoint's full HTTP route (combining controller/router prefix + action route, trimming leading/trailing `/`), split on `/`, and drop empty segments.
+   - Represent **each segment** as its own nested Postman folder object (`{ "name": "<segment>", "item": [...] }`), creating a real folder chain: `<module>` -> `api` -> `public` -> `v1` -> `User` -> `banks` -> `create_user_bank`.
+   - **Strictly forbidden**: Never create any Postman folder whose `name` contains a `/` character (e.g., `Core/api/public/v1/Payment/XXXX`, `Core/api/public/v1/User/banks/`, or `Core/api/public/v1/User/banks/POST/`).
+2. **Case-Insensitive & Trailing-Slash Folder Deduplication**:
+   - Before creating any folder at **any** nesting level, inspect the parent node's `item` array and normalize existing folder names by trimming trailing `/` and comparing case-insensitively (`name.replace(/\/+$/, "").toLowerCase()`).
+   - Always reuse the matching existing folder node (e.g., `core` matches `Core`, `payment` matches `Payment`, `banks` matches `banks/`) so duplicate sibling folders differing only by casing or trailing slashes are never created.
+3. **Semantic `<action_name>` Leaf Folder (No HTTP-Verb Folders)**:
+   - Place every endpoint inside a dedicated lowercase `snake_case` semantic action folder (`<action_name>`, e.g., `create_user_bank`, `delete_user_bank`, `list_user_banks`, `update_user_bank`), derived from the controller/handler operation name (stripping framework suffixes like `Async` and redundant HTTP-verb noise when appropriate).
+   - When multiple HTTP methods share the same route path (e.g., `POST /api/public/v1/User/banks` and `DELETE /api/public/v1/User/banks`), they **MUST** live as sibling `<action_name>` folders (`create_user_bank` and `delete_user_bank`) inside the **same** shared resource folder (`banks`).
+   - **Strictly forbidden**: Never create folders named after HTTP verbs (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), and never place one endpoint directly in `banks/` while placing a sibling endpoint in `banks/POST/`.
+   - For routes with trailing path parameters (e.g., `/api/public/v1/User/banks/{id}`), place the semantic `<action_name>` folder under the shared resource folder (`banks` -> `get_user_bank` / `delete_user_bank`) unless the existing collection already nests under `{id}` (reuse existing conventions without duplicating).
+4. **Endpoint Leaf Contents (`success` + `testes`)**:
+   - Inside `<action_name>`, create the `success` request and the nested `testes` subfolder (containing `error_<enum_name>_<expected_status>` and `stress_<scenario>_<expected_status>`).
+   - If an existing `<action_name>` folder already contains a `test` or `testes` subfolder (case-insensitive), reuse that existing subfolder rather than creating a duplicate.
+
+#### Anti-Patterns (Wrong) vs. Canonical Structure (Correct)
+
+| Pattern | Status | Resulting Structure |
+| :--- | :--- | :--- |
+| Slash-joined folder `name` | **WRONG** | Single flat folder named `Core/api/public/v1/Payment/XXXX` |
+| Trailing slash + HTTP-verb split | **WRONG** | Two sibling folders `Core/api/public/v1/User/banks/` and `Core/api/public/v1/User/banks/POST/` |
+| Nested chain + shared resource + semantic `<action_name>` | **CORRECT** | `core` -> `api` -> `public` -> `v1` -> `User` -> `banks` -> `create_user_bank` -> (`success`, `testes` -> `...`)<br>`core` -> `api` -> `public` -> `v1` -> `User` -> `banks` -> `delete_user_bank` -> (`success`, `testes` -> `...`) |
+
+#### Collection v2.1.0 JSON Nesting Shape (Mandatory Pattern)
+
+```json
+{
+  "name": "core",
+  "item": [
+    {
+      "name": "api",
+      "item": [
+        {
+          "name": "public",
+          "item": [
+            {
+              "name": "v1",
+              "item": [
+                {
+                  "name": "User",
+                  "item": [
+                    {
+                      "name": "banks",
+                      "item": [
+                        {
+                          "name": "create_user_bank",
+                          "item": [
+                            { "name": "success", "request": { "method": "POST" } },
+                            { "name": "testes", "item": [] }
+                          ]
+                        },
+                        {
+                          "name": "delete_user_bank",
+                          "item": [
+                            { "name": "success", "request": { "method": "DELETE" } },
+                            { "name": "testes", "item": [] }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
 
 ### 4.5 `LOCAL` Environment & Reusable Variables Standard (Safe Config Only)
 
@@ -189,21 +260,28 @@ Authorization: Bearer {{bearer_token_core}}
 ```text
 Workspace: Nievo-portal
 └── Collection: Nievo-portal
-    └── Core/
-        └── public/
-            └── admin/
-                └── user/
-                    └── v1/
-                        └── create/
-                            ├── success
-                            └── testes/
-                                ├── error_invalid_email_400
-                                ├── error_weak_password_400
-                                ├── error_user_already_exists_400
-                                ├── error_unauthorized_401
-                                ├── error_forbidden_403
-                                ├── stress_oversized_payload_400
-                                └── stress_concurrent_duplicate_400
+    └── core/
+        └── api/
+            └── public/
+                └── v1/
+                    └── User/
+                        └── banks/
+                            ├── create_user_bank/
+                            │   ├── success
+                            │   └── testes/
+                            │       ├── error_invalid_bank_code_400
+                            │       ├── error_bank_account_already_exists_400
+                            │       ├── error_unauthorized_401
+                            │       ├── error_forbidden_403
+                            │       ├── stress_oversized_payload_400
+                            │       └── stress_concurrent_duplicate_400
+                            └── delete_user_bank/
+                                ├── success
+                                └── testes/
+                                    ├── error_user_bank_not_found_404
+                                    ├── error_unauthorized_401
+                                    ├── error_forbidden_403
+                                    └── stress_concurrent_duplicate_404
 ```
 
 ---
@@ -212,7 +290,7 @@ Workspace: Nievo-portal
 
 ### 5.1 Happy-Path Request: `success`
 
-Every endpoint folder **MUST** contain a request named exactly **`success`** (lowercase).
+Every endpoint `<action_name>` folder **MUST** contain a request named exactly **`success`** (lowercase).
 
 1. **Method & URL**: Exact HTTP verb (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) and `LOCAL`-parameterized URL (e.g., `{{host_core}}:{{host_port_core}}/public/admin/user/v1/create` or `{{host_core}}:{{host_port_core}}/admin/private/users-list?page={{default_page}}&page_size={{default_page_size}}`), with endpoint-specific params kept literal.
 2. **Headers & Auth**:
@@ -253,7 +331,7 @@ curl --location 'http://localhost:5000/public/admin/user/v1/create' \
 
 ### 5.2 Subfolder `/testes/` — Application Error Requests (`error_<enum_name>_<expected_status>`)
 
-Inside every endpoint folder, create a subfolder named exactly **`testes`**.
+Inside every endpoint `<action_name>` folder, create a subfolder named exactly **`testes`** (or reuse an existing `testes` / `test` subfolder case-insensitively if already present).
 
 #### Mandatory Naming Convention
 Every error handled by the endpoint (validation, domain/service rule, authentication/authorization, database conflict, external failure) **MUST** have a dedicated request named:
@@ -313,33 +391,36 @@ Each `stress_*` request uses `{{host_<module>}}:{{host_port_<module>}}` and `{{b
 2. Read the endpoint's Controller / Route handler, Request DTO, Response DTO, Validator, Service implementation, and Error Enum definitions (`EnumErrosApi.cs` or language equivalent).
 3. Inspect safe non-secret config files (`launchSettings.json`, `appsettings.Development.json`, `docker-compose.yml`, `env-example.txt`, etc.) to resolve the `localhost` port and base path. **Never read `.env` or `mcp_secrets.env`.**
 
-### Step 2: Build Endpoint Synchronization Matrix
-Before calling Postman MCP, list explicitly for each changed/new endpoint:
+### Step 2: Build Endpoint Synchronization Matrix (Internal Only — Never Pause for Review)
+Compute this matrix internally without printing a confirmation prompt or asking the user for approval before creating `success`, `error_*`, or `stress_*` tests; proceed immediately to Step 3. List internally for each changed/new endpoint:
 - **Workspace Name** (e.g., `Nievo-portal`)
 - **`LOCAL` Environment Variables to Ensure**: reusable variables only (`host_<module>`, `host_port_<module>`, `bearer_token_<module>`, and `default_page`/`default_page_size` if paginated/search — never endpoint-specific fields)
-- **Collection & Module Path** (e.g., `Nievo-portal` -> `./Core/public/admin/user/v1/create`)
+- **Collection & Nested Folder Chain**: Ordered array of single-segment folder names with zero `/` characters (e.g., `Nievo-portal` -> `["core", "api", "public", "v1", "User", "banks", "create_user_bank"]`)
 - **HTTP Method + `{{host_*}}:{{host_port_*}}` URL + Auth Requirement**
 - **`success` Payload & Non-Idempotency Note** (whether repeating the payload fails after first run)
 - **Full Error List**: Every `(EnumSymbol, NumericCode, Description, HttpStatus)` mapped to `error_<enum_name>_<expected_status>`
 - **Contextual Stress List**: Every `stress_<scenario>_<expected_status>`
 
-### Step 3: Upsert Workspace, `LOCAL` Environment, Collection & Folder Tree via Postman MCP
+### Step 3: Upsert Workspace, `LOCAL` Environment & Resolve Collection via Postman MCP
 1. Call `getWorkspaces`; if `<ProjectName>` does not exist, call `createWorkspace`.
 2. Call `getEnvironments` in that workspace and filter strictly for `name == "LOCAL"` (never call `getEnvironment` on any other environment); if `LOCAL` does not exist, call `createEnvironment` with the reusable variables; if `LOCAL` already exists, call `getEnvironment` on `LOCAL` only and non-destructively merge only missing reusable variables via `putEnvironment` / `updateEnvironment` (preserving all existing values).
-3. Call `getCollections` (and `getCollection` if found) inside that workspace.
-4. Resolve whether the collection is `<ProjectName>` (containing `./<Module>/...`) or an existing `<Module>` collection, and ensure the nested folders (`<Module>` -> route segments -> `testes`) exist via `createCollectionFolder` (creating only missing segments and preserving all existing unrelated folders/requests).
+3. Call `getCollections` (and `getCollection` if found) inside that workspace, and resolve whether the collection is `<ProjectName>` (containing the `<module>` root folder) or an existing `<module>` collection (matched case-insensitively).
 
-### Step 4: Upsert `success` and `/testes/` Requests (No Execution)
-1. Create or update **`success`** inside the endpoint folder using `{{host_<module>}}:{{host_port_<module>}}`, `{{bearer_token_<module>}}` (if protected), `{{default_page}}`/`{{default_page_size}}` (if paginated), literal endpoint-specific params/body, `cURL`, and non-idempotency note if applicable.
-2. Create or update every **`error_<enum_name>_<expected_status>`** inside `<endpoint-folder>/testes/`.
-3. Create or update every **`stress_<scenario>_<expected_status>`** inside `<endpoint-folder>/testes/`.
-4. **Stop immediately after creation/update** — do **not** run or validate any HTTP call.
+### Step 4: Upsert Nested Folders, `success` and `/testes/` Requests Autonomously (No Confirmation Gates, No Execution)
+1. **Preferred — Single Atomic Non-Destructive Collection v2.1.0 Upsert**:
+   - Build the path as a recursive chain of single-segment folder nodes (`<module>` -> route segments -> `<action_name>` -> `success` + `testes`) where no folder `name` ever contains `/`.
+   - If the collection is new, build the complete nested Collection v2.1.0 JSON `item` tree in memory and persist it in **one** `createCollection` call.
+   - If the collection already exists and `getCollection` returned the full tree, walk the existing `item` tree segment by segment: at each level, search for an existing folder matching `existing.name.replace(/\/+$/, "").toLowerCase() === segment.toLowerCase()` and reuse it if found (otherwise append `{ "name": segment, "item": [] }`). Place `success` (using `{{host_<module>}}:{{host_port_<module>}}`, `{{bearer_token_<module>}}` if protected, `{{default_page}}`/`{{default_page_size}}` if paginated, literal endpoint-specific params/body, `cURL`, and non-idempotency note if applicable) and `testes` (reusing existing `testes` / `test` case-insensitively, containing every `error_<enum_name>_<expected_status>` and `stress_<scenario>_<expected_status>`) inside `<action_name>` — preserving every unrelated existing folder and request verbatim — and persist in **one** `putCollection` call.
+2. **Fallback — Autonomous Granular Upsert** (only when `putCollection` is unavailable or `getCollection` is truncated due to collection size):
+   - Walk the segment array one segment at a time: check existing child folders case-insensitively (ignoring trailing `/`), and call `createCollectionFolder` **one single-segment folder per call** chained onto the resolved parent folder ID (never pass a slash-joined path as a folder `name`).
+   - Create or update **`success`**, every **`error_<enum_name>_<expected_status>`**, and every **`stress_<scenario>_<expected_status>`** inside `<action_name>` and its `testes` subfolder via `createCollectionRequest` / `updateCollectionRequest` continuously in one pass with **zero** user confirmation or review prompts between items.
+3. **Stop immediately after creation/update** — do **not** run or validate any HTTP call.
 
 ### Step 5: Report Results
 Return a concise summary containing:
 - Workspace & Collection name (created or reused).
 - **`LOCAL` Environment** status (created or updated) and reusable variables added or reused.
-- Exact Postman folder paths created/updated (e.g., `./Core/public/admin/user/v1/create` and `./Core/public/admin/user/v1/create/testes`).
+- Exact nested Postman folder chains created/updated using `->` notation (e.g., `core -> api -> public -> v1 -> User -> banks -> create_user_bank` and `core -> api -> public -> v1 -> User -> banks -> create_user_bank -> testes`).
 - List of requests created/updated (`success`, every `error_*`, every `stress_*`) with expected HTTP status and non-idempotency caveats.
 - Clear statement confirming **creation-only mode** (requests were not executed/validated against a live server).
 
@@ -353,6 +434,8 @@ Return a concise summary containing:
 4. **Preserve Unrelated Postman Assets**: Never delete or overwrite unrelated workspaces, environments, collections, folders, or requests belonging to other endpoints.
 5. **100% Error Enum Fidelity**: Never skip an error handled by the endpoint, and always derive `error_<enum_name>_<expected_status>` from the real Enum definition (not invented names).
 6. **No Git Commits Inside `postman`**: Leave `changelog.md`, staging, commits, and pushes strictly to [git-admin.md](../../../agents/git-admin.md) / `git-*` skills.
+7. **Autonomous Execution (Zero Confirmation Gates)**: Never ask the user for review, approval, or permission before creating or updating Postman workspaces, `LOCAL` environment variables, folders, `success` requests, or `/testes/` (`error_*` / `stress_*`) tests.
+8. **Zero Slashes in Folder Names, Zero HTTP-Verb Folders & Case-Insensitive Deduplication**: Never create a Postman folder whose `name` contains `/` (e.g., `Core/api/...`), never create folders named `GET`/`POST`/`PUT`/`PATCH`/`DELETE`, always deduplicate sibling folders case-insensitively (ignoring trailing slashes), and always group sibling methods on the same route under distinct semantic `<action_name>` folders inside the same shared resource folder.
 
 ---
 
@@ -361,8 +444,9 @@ Return a concise summary containing:
 - [ ] Target endpoint(s), Request/Response contracts, Validators, Service rules, and Error Enums inspected from diff/source.
 - [ ] Workspace exists or was created matching project context (e.g., `Nievo-portal`).
 - [ ] **`LOCAL`** environment exists or was created/merged non-destructively with reusable variables (`host_<module>`, `host_port_<module>`, `bearer_token_<module>`, `default_page`, `default_page_size`) and **zero** endpoint-specific variable pollution; **zero** non-`LOCAL` Postman environments (`DEV`, `QA`, `STAGING`, `PROD`, etc.) read or modified.
-- [ ] Language-agnostic module folder (`./Core`, etc.) and nested route hierarchy (`./Core/public/admin/user/v1/create`) created cleanly without duplicating module names.
-- [ ] `success` request created/updated using `{{...}}` `LOCAL` variables, literal endpoint-specific fields, complete `cURL`, and non-idempotency first-run note when applicable.
-- [ ] `/testes/` subfolder created inside the endpoint folder containing one `error_<enum_name>_<expected_status>` request per handled application error and contextual `stress_<scenario>_<expected_status>` requests.
+- [ ] True nested single-segment folder chain (`<module> -> <route segments> -> <action_name>`) verified: **zero** folder `name` values contain `/`, **zero** HTTP-verb folders (`GET`/`POST`/`PUT`/`PATCH`/`DELETE`) exist, sibling folders are deduplicated case-insensitively (ignoring trailing `/`), and multiple operations on the same route share the same resource folder under distinct semantic `<action_name>` subfolders.
+- [ ] `success` request created/updated inside `<action_name>` using `{{...}}` `LOCAL` variables, literal endpoint-specific fields, complete `cURL`, and non-idempotency first-run note when applicable.
+- [ ] `testes` subfolder (reusing existing `test` / `testes` case-insensitively) created inside `<action_name>` containing one `error_<enum_name>_<expected_status>` request per handled application error and contextual `stress_<scenario>_<expected_status>` requests.
 - [ ] Zero `.env` / `.env.*` / `mcp_secrets.env` reads and zero real secrets exposed.
+- [ ] Sync executed fully autonomously with **zero** user review or confirmation prompts before creating Postman folders, `success`, or `/testes/` tests (preferring atomic `createCollection` / `putCollection` upserts).
 - [ ] **Zero** HTTP requests, `curl` calls, or Postman Runner executions performed (creation-only verified).

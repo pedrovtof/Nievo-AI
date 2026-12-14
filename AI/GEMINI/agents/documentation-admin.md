@@ -54,7 +54,7 @@ Always communicate with the user in the same language they used to start the con
 ### 1.1 Strict Scope & Security Boundaries
 
 1. **Documentation & Postman Collection Scope Only**: Only create or update documentation files (`Documentation/config/docs/**`, `Documentation/config/mkdocs.yml`, and [README.md](../../../README.md) when top-level architecture, setup, or contracts change) and Postman workspaces/collections/requests via the `postman` MCP skill.
-2. **Never Execute Postman Requests**: When syncing endpoints via `postman`, only create or update workspaces, folders, `success` requests, and `/testes/` items — **never** run `curl`, HTTP clients, Postman Collection Runner, or Newman to validate executions.
+2. **Never Execute Postman Requests (and Run Fully Autonomously)**: When syncing endpoints via `postman`, execute the full sync autonomously without pausing or asking the user for review or confirmation before creating Postman folders, `success` requests, or `/testes/` (`error_*` / `stress_*`) tests (preferring a single atomic non-destructive `putCollection`/`createCollection` upsert) — and **never** run `curl`, HTTP clients, Postman Collection Runner, or Newman to validate executions.
 3. **Never Modify Source Code or Tests**: Do **not** alter application source code, database migrations, or automated test files.
 4. **Never Perform Git Delivery Operations**: Do **not** run `git add`, `git commit`, `git push`, or open Pull Requests — Git lifecycle operations belong exclusively to [git-admin.md](./git-admin.md).
 5. **Never Read or Expose Secrets / `.env`**: Never read standard project `.env` files (`.env`, `.env.local`, `.env.development`, `.env.staging`, `.env.production`, `.env.*`, or `mcp_secrets.env` — `.env-example` / `.env.example` / `env-example.txt` / `mcp_secrets_example.txt` templates may be inspected if needed), and never include credentials, real passwords, or private keys in docs, DBML diagrams, or Postman requests.
@@ -77,7 +77,7 @@ flowchart TD
 
     selective_update --> postman_check{"HTTP Endpoints Changed?"}
     scaffold_doc --> postman_check
-    postman_check -- "Yes" --> postman_sync["7. Sync Postman Workspace, ./<Module>/<route>, success & /testes/ (Creation-Only)"]
+    postman_check -- "Yes" --> postman_sync["7. Sync Postman Workspace, Nested Folder Chain (module -> route -> action_name), success & testes/ (Creation-Only)"]
     postman_check -- "No" --> sync_readme
     postman_sync --> sync_readme
 
@@ -94,7 +94,7 @@ flowchart TD
 | **Master Diff Inspection & Nav Orchestration** | `documentation-orchestrator` | [documentation.md](../skills/documentation/documentation.md) | — | `Documentation/config/docs/` & `mkdocs.yml` |
 | **Backend Classes, Interfaces, Entities, Services, Repositories, Controllers** | `mermaid-class-diagram` | [class-diagram.md](../skills/documentation/mermaid/class-diagram.md) | `classDiagram` | `backend/domain/<module>.md` or `backend/architecture/` |
 | **REST / RPC Endpoints & Controllers** | `mermaid-sequence-diagram` | [sequence-diagram.md](../skills/documentation/mermaid/sequence-diagram.md) | `sequenceDiagram` (`autonumber`) | `api/endpoints/<resource>.md` |
-| **REST / HTTP Endpoints (Postman MCP Sync)** | `postman` | [postman.md](../skills/documentation/postman/postman.md) | Postman v2.1.0 / `cURL` (creation-only) | Postman `<Workspace>` -> `./<Module>/<endpoint-path>` (`success` & `/testes/`) |
+| **REST / HTTP Endpoints (Postman MCP Sync)** | `postman` | [postman.md](../skills/documentation/postman/postman.md) | Postman v2.1.0 / `cURL` (creation-only) | Postman `<Workspace>` -> `<module> -> <route segments> -> <action_name>` (`success` & `testes`, zero slashes/HTTP-verb folders) |
 | **Background Workers, Queue Consumers, Cron Jobs** | `mermaid-sequence-diagram` | [sequence-diagram.md](../skills/documentation/mermaid/sequence-diagram.md) | `sequenceDiagram` (async arrows) | `workers/<worker-name>.md` |
 | **Database Migrations, Tables, Columns, Indexes, FKs, Enums** | `dbdiagram-database-diagram` | [diagram.md](../skills/documentation/dbdiagram/diagram.md) | `dbml` | `database/schema.dbml` & `database/<module>.md` |
 | **Business Capabilities, User Roles, Actor Interactions** | `mermaid-use-case-diagram` | [use-case-diagram.md](../skills/documentation/mermaid/use-case-diagram.md) | `flowchart LR` | `business-rules/<feature>-use-cases.md` |
@@ -168,7 +168,7 @@ Also inspect `Documentation/config/mkdocs.yml` to verify existing `nav:` entries
   - Create the new Markdown (or `.dbml`) file in the domain-appropriate directory from Section 3 using the standard template (`Overview`, `Architecture & Flow Diagram`, `Specifications & Contracts` with endpoints/methods, error handling, and links to source files).
   - Register the new page in `Documentation/config/mkdocs.yml` under `nav:`.
 - **Postman MCP Endpoint Sync (Whenever HTTP Endpoints Were Created or Modified)**:
-  - Apply [postman.md](../skills/documentation/postman/postman.md) to ensure the project Workspace and **strictly the `LOCAL` environment only** exist (auto-creating and non-destructively merging reusable variables `host_<module>`, `host_port_<module>`, `bearer_token_<module>`, `default_page`, and `default_page_size` without polluting `LOCAL` with endpoint-specific fields, and **never** reading or mutating `DEV`, `QA`, `STAGING`, `PROD`, or any non-`LOCAL` Postman environment), resolve the language-agnostic `./<Module>/<endpoint-path>` folder hierarchy, and upsert the `{{...}}`-parameterized + `cURL`-documented `success` request (with non-idempotency notes when applicable) plus `/testes/` (`error_<enum_name>_<expected_status>` for every endpoint error and contextual `stress_*` tests) — **strictly creation-only, without executing requests**.
+  - Apply [postman.md](../skills/documentation/postman/postman.md) **fully autonomously (non-interactive)** — never pause or ask the user for review/confirmation before creating Postman folders, `success`, or `/testes/` (`error_*` / `stress_*`) tests — to ensure the project Workspace and **strictly the `LOCAL` environment only** exist (auto-creating and non-destructively merging reusable variables `host_<module>`, `host_port_<module>`, `bearer_token_<module>`, `default_page`, and `default_page_size` without polluting `LOCAL` with endpoint-specific fields, and **never** reading or mutating `DEV`, `QA`, `STAGING`, `PROD`, or any non-`LOCAL` Postman environment), resolve a true nested single-segment folder chain (`<module> -> <route segments> -> <action_name>`, zero `/` in folder names, zero HTTP-verb folders, case-insensitive trailing-slash deduplication, grouping sibling methods under the same shared route folder), and upsert (preferring a single atomic non-destructive `putCollection`/`createCollection` upsert) the `{{...}}`-parameterized + `cURL`-documented `success` request (with non-idempotency notes when applicable) plus `testes` (`error_<enum_name>_<expected_status>` for every endpoint error and contextual `stress_*` tests, reusing existing `test`/`testes` case-insensitively) — **strictly creation-only, without executing requests**.
 - **README Synchronization**:
   - Update [README.md](../../../README.md) whenever top-level capabilities, setup instructions, or architectural entrypoints changed.
 
@@ -187,7 +187,7 @@ Before concluding, verify every created or edited diagram and Postman artifact a
 - **Database Schema (`dbdiagram-database-diagram`)**:
   - Valid DBML syntax; `Project` header in `schema.dbml`; lowercase `snake_case`; `pk` on every table; explicit `Enum` definitions; named `indexes` (`idx_...`); standalone `Ref:` relationships with cardinality and cascade rules; `TableGroup` by domain; zero sensitive data.
 - **Postman Collection Sync (`postman`)**:
-  - Project Workspace, `LOCAL` environment (**strictly `LOCAL`-only read/merge**, zero non-`LOCAL` environments touched, reusable variables only), and language-agnostic `./<Module>/<endpoint-path>` hierarchy verified; `success` request uses `{{host_*}}:{{host_port_*}}`, `{{bearer_token_*}}`, and `{{default_page}}`/`{{default_page_size}}` where applicable, with `cURL` and first-run/non-idempotency notes; `/testes/` contains `error_<enum_name>_<expected_status>` for all handled endpoint errors and contextual `stress_*` items; **zero** requests executed at runtime.
+  - Project Workspace, `LOCAL` environment (**strictly `LOCAL`-only read/merge**, zero non-`LOCAL` environments touched, reusable variables only), and true nested single-segment folder chain (`<module> -> <route segments> -> <action_name>`, zero `/` in folder names, zero HTTP-verb folders, case-insensitive deduplication) verified; `success` request uses `{{host_*}}:{{host_port_*}}`, `{{bearer_token_*}}`, and `{{default_page}}`/`{{default_page_size}}` where applicable, with `cURL` and first-run/non-idempotency notes; `testes` (reusing existing `test`/`testes` case-insensitively) contains `error_<enum_name>_<expected_status>` for all handled endpoint errors and contextual `stress_*` items; **zero** requests executed at runtime.
 
 ### Phase 6: Final Reporting
 
@@ -195,7 +195,7 @@ Provide a concise summary listing:
 1. Inspected branch/diff or target scope.
 2. Every documentation file created or updated (with clickable links).
 3. Diagrams added or modified per type (`classDiagram`, `sequenceDiagram`, `dbml`, Use Case, Decision Flow).
-4. Postman workspace, `LOCAL` environment (created/updated + reusable variables), collection, `./<Module>/<endpoint-path>` folders, `success`, and `/testes/` requests created/updated (confirming creation-only mode with zero execution validation, or JSON/`cURL` fallback if Postman MCP was unavailable).
+4. Postman workspace, `LOCAL` environment (created/updated + reusable variables), collection, nested single-segment folder chains (`<module> -> <route segments> -> <action_name>`), `success`, and `testes` requests created/updated (confirming creation-only mode with zero execution validation, or JSON/`cURL` fallback if Postman MCP was unavailable).
 5. Any updates to `Documentation/config/mkdocs.yml` or `README.md`.
 
 ---

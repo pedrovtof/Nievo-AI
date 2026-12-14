@@ -175,7 +175,7 @@ skills_index:
 
   - id: "postman"
     category: "documentation"
-    trigger: "Sincronizar endpoints HTTP novos ou modificados para o Postman via MCP (workspace, environment estritamente LOCAL com variáveis reutilizáveis, hierarquia ./<Module>/<route>, request success com cURL e pasta /testes/ com error_* e stress_*) estritamente em modo somente-criação."
+    trigger: "Sincronizar endpoints HTTP novos ou modificados para o Postman via MCP (workspace, environment estritamente LOCAL com variáveis reutilizáveis, cadeia aninhada de pastas de segmento único <module> -> <route segments> -> <action_name> sem barras nos nomes, sem pastas de verbo HTTP e com deduplicação case-insensitive, request success com cURL e pasta testes com error_* e stress_*) estritamente em modo somente-criação."
     out_of_scope: "Executar requisições HTTP/Newman/curl em runtime, ler ou alterar environments não-LOCAL (DEV/QA/STAGING/PROD), ler arquivos .env ou implementar endpoints backend."
     target_agent: "documentation-admin"
     path: "AI/GEMINI/skills/documentation/postman/postman.md"

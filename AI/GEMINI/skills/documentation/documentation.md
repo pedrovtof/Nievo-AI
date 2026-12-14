@@ -52,7 +52,7 @@ Inspect the diff and map every changed element to its corresponding diagram doma
 | :--- | :--- | :--- |
 | Backend Classes, Interfaces, Entities, Services, Repositories | [class-diagram.md](./mermaid/class-diagram.md) | Mermaid `classDiagram` |
 | REST Endpoints, HTTP Controllers, Route Handlers | [sequence-diagram.md](./mermaid/sequence-diagram.md) | Mermaid `sequenceDiagram` |
-| REST / HTTP Endpoints (Localhost + `cURL` + `/testes/`) | [postman.md](./postman/postman.md) | Postman Workspace, `./<Module>/<route>` (`success` & `/testes/` via MCP, creation-only) |
+| REST / HTTP Endpoints (Localhost + `cURL` + `/testes/`) | [postman.md](./postman/postman.md) | Postman Workspace, nested single-segment folder chain `<module> -> <route segments> -> <action_name>` (`success` & `testes` via MCP, creation-only) |
 | Background Workers, Queue Consumers, Cron Jobs | [sequence-diagram.md](./mermaid/sequence-diagram.md) | Mermaid `sequenceDiagram` |
 | Database Migrations, Models, Tables, Columns, Relations | [diagram.md](./dbdiagram/diagram.md) | DBML / dbdiagram.io |
 | Use Cases, User Journeys, Actor Permissions | [use-case-diagram.md](./mermaid/use-case-diagram.md) | Mermaid `flowchart LR` |

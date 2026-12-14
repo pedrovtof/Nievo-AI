@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-14 - [FIX] - Enforce true nested single-segment Postman folder chains, case-insensitive deduplication, and semantic action_name folders
+
+Detalhes:
+
+- Fix AI/GEMINI/skills/documentation/postman/postman.md to enforce nested single-segment folder chains (<module> -> <route segments> -> <action_name>), forbid slashes inside folder names and HTTP-verb folders, deduplicate sibling folders case-insensitively (ignoring trailing slashes), and group sibling methods under the same resource folder with semantic action_name subfolders (success + testes) - pedrovotf - 2026-12-14 - #19 - PENDING
+- Synchronize nested Postman folder chain rules in AI/GEMINI/agents/documentation-admin.md, AI/GEMINI/skills/documentation/documentation.md, AI/Rules.md, manifest/skills/skills.yaml, and README.md - pedrovotf - 2026-12-14 - #19 - PENDING
+
+2026-12-13 - [CHG] - Remove unnecessary user review gates from postman skill and prefer atomic Collection v2.1.0 upserts
+
+Detalhes:
+
+- Update AI/GEMINI/skills/documentation/postman/postman.md to execute endpoint and /testes/ creation fully autonomously without user confirmation/review gates and prefer a single atomic non-destructive createCollection/putCollection upsert (with continuous granular fallback) - pedrovotf - 2026-12-13 - #19 - PENDING
+- Synchronize autonomous non-interactive Postman MCP sync rules in AI/GEMINI/agents/documentation-admin.md and README.md - pedrovotf - 2026-12-13 - #19 - PENDING
+
 2026-11-30 - [NEW] - Add YAML routing manifests for agents and skills and integrate anti-misuse guides across all agents
 
 Detalhes:
