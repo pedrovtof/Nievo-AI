@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-15 - [REFACTOR] - Optimize custom agents token footprint and orchestration efficiency
+
+Detalhes:
+
+- Compact all 5 custom agent files under AI/GEMINI/agents/ (nievo-orchestrator.md, dotnet-admin.md, javascript-front-admin.md, documentation-admin.md, and git-admin.md) to the concise Frontmatter -> Hard Rules -> Protocol -> Minimal Reference standard, removing duplicated Mermaid flowcharts, routing matrices, and checklists while preserving 100% of mandatory rules, human/safety gates, and .env* prohibitions (reducing total footprint from 1,354 to 327 lines / -75.8%, 120,500 to 37,039 bytes / -69.3%, ~30,125 to ~9,260 bytes/4 estimated tokens) - pedrovotf - 2026-12-15 - #27 - PENDING
+- Update AI/GEMINI/agents/nievo-orchestrator.md with manifest-only YAML routing (avoiding reading full AI/GEMINI/agents/*.md files during triage), stage-based model selection policy (flash for deterministic/mechanical steps vs inherit/pro for complex reasoning), trivial documentation fast-path, and consolidated pre-approved branch confirmation forwarding - pedrovotf - 2026-12-15 - #27 - PENDING
+- Align pre-approved branch confirmation handling and manifest/documentation references across AI/GEMINI/agents/git-admin.md, AI/GEMINI/skills/git/branch.md, manifest/agents/agents.yaml, and README.md (Sections 7 and 9) while preserving the mandatory human approval gate for direct invocations or unapproved branches - pedrovotf - 2026-12-15 - #27 - PENDING
+
 2026-12-15 - [FIX] - Enforce parameterized Dapper SQL for JOINs and complex AND/OR queries in .NET skills and agent
 
 Detalhes:

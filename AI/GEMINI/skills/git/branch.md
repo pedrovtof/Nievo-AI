@@ -7,7 +7,7 @@ description: Read-only GitHub MCP (github-official) validation, interactive nami
 
 ## Hard Rules
 1. **Local Branch Creation Only**: Never run `git add`, `git commit`, `git push`, or GitHub MCP mutations (`create_branch`, `create_or_update_file`, `push_files`, `delete_file`, `create_pull_request`). Creating remotely via MCP `create_branch` risks stranding uncommitted local edits on a protected branch.
-2. **Mandatory User Confirmation**: Never run `git checkout -b` before the user explicitly confirms the proposed branch name.
+2. **Mandatory User Confirmation**: Never run `git checkout -b` before explicit user approval of the proposed branch name. If `nievo-orchestrator` forwards the user's explicit verbatim approval for a compliant branch name and target base previously presented in its plan, honor that pre-approval directly (after verifying compliance, base branch, and zero naming conflict); in all other cases (direct invocation, missing approval, or requested edits), stop and require explicit confirmation.
 3. **Preserve Uncommitted Edits & Protected Branches**: Never commit, discard, or reset local edits when branching, and never commit directly to `main`, `staging`, or `develop` (never `git push --force` on shared branches).
 4. **Zero `.env` Reads**: Never read `.env*` or `mcp_secrets.env`.
 
@@ -49,7 +49,7 @@ Pattern: `<prefix>/[board-][card-number-]<short-description>` (omit `[board-]`/`
    - **Clean Tree**: Present repo/board and ask **Purpose** and **Card** (or `N/A`).
    - **Uncommitted Edits Exist**: Inspect `git diff` / untracked files directly—do **not** ask from scratch; summarize detected changes + board and ask only if anything should be added and what the **Card** (or `N/A`) is.
    - **Card != `N/A`**: Validate via `issue_read`/`get_issue` (fallback `gh issue view`) and check `list_branches` + `git branch -a` for existing `card-<n>` branches (warn & ask to reuse if found).
-4. **Propose & Confirm**: Present proposed `<prefix>/...` and target base branch; wait for explicit user approval.
+4. **Propose & Confirm**: Unless `nievo-orchestrator` already forwarded explicit verbatim user approval for the exact compliant `<prefix>/...` name and target base branch (verified with no conflict), present the proposed branch name and target base branch and wait for explicit user approval.
 5. **Create Local Branch & STOP**:
    - **Clean tree**: `git checkout <base> && git pull origin <base> && git checkout -b <approved-branch>` (`develop` default, `main` for `hotfix/`).
    - **Dirty tree**: Preserve edits untouched! If already on `<base>`, run `git checkout -b <approved-branch>`; if on an unrelated branch, warn and ask whether to branch from `HEAD` or stash first.
