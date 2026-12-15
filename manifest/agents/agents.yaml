@@ -7,7 +7,7 @@ agents_index:
   - id: "nievo-orchestrator"
     role: "Orquestrador mestre de fluxo de entrega (somente delegação)"
     stage: "Orchestration (Top-Level)"
-    trigger: "Coordenar entregas multi-etapas ou ponta a ponta entre backend, frontend, documentação e Git; classificar escopo; mediar gates interativos com o usuário via send_message; validar qualidade entre estágios."
+    trigger: "Coordenar entregas multi-etapas ou ponta a ponta entre backend, frontend, documentação e Git; rotear exclusivamente via manifestos YAML (sem ler AI/GEMINI/agents/*.md); selecionar modelo por estágio (flash para etapas mecânicas/determinísticas vs inherit/pro para raciocínio complexo); aplicar fast-path de documentação trivial; mediar gates interativos via send_message; encaminhar confirmação pré-aprovada de branch; validar qualidade entre estágios."
     out_of_scope: "Editar diretamente migrations, código-fonte, testes, documentação MkDocs/Mermaid/DBML, changelog.md, executar comandos Git/shell ou ler arquivos .env."
     allowed_skills: []
     delegates_to:
@@ -69,7 +69,7 @@ agents_index:
   - id: "git-admin"
     role: "Administrador do ciclo de entrega Git e GitHub Project/Board"
     stage: "Stage 4: Git Delivery"
-    trigger: "Validar repositório local e GitHub Project/Board (Official GitHub MCP + gh CLI), solicitar apenas o card (ou pedir permissão via github-card para criá-lo), verificar/criar branch temática, atualizar changelog.md, commitar, sincronizar/resolver conflitos apenas de changelog.md, fazer push e abrir/atualizar Pull Request."
+    trigger: "Validar repositório local e GitHub Project/Board (Official GitHub MCP + gh CLI), solicitar apenas o card (ou pedir permissão via github-card para criá-lo), verificar/criar branch temática (honrando confirmação pré-aprovada de branch+base encaminhada pelo nievo-orchestrator ou pausando para confirmação nos demais casos), atualizar changelog.md, commitar, sincronizar/resolver conflitos apenas de changelog.md, fazer push e abrir/atualizar Pull Request."
     out_of_scope: "Implementar ou corrigir código de aplicação/banco/testes, gerar documentação técnica/diagramas (exceto changelog.md), commitar diretamente em main/develop/staging, auto-aprovar criação de card/branch ou ler/stagear arquivos .env."
     allowed_skills:
       - "github-card"
