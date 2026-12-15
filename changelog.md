@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-15 - [REFACTOR] - Reduce token footprint across all 29 AI skills while preserving core fundamentals
+
+Detalhes:
+
+- Refactor all 29 skill files under AI/GEMINI/skills/ (setup, postman, documentation, mermaid, dbdiagram, git, sql/alembic, programming/dotnet, and programming/javascript/react) to eliminate intra-file rule repetition, redundant Mermaid workflow duplicates, and duplicated code/template boilerplate while preserving 100% of mandatory rules, MCP mappings, schemas, safety guards, and .env prohibitions (reducing total footprint from ~97,800 to ~27,570 estimated tokens) - pedrovotf - 2026-12-15 - #21 - PENDING
+- Trim verbose postman trigger metadata in manifest/skills/skills.yaml and document skill authoring conciseness standards in README.md - pedrovotf - 2026-12-15 - #21 - PENDING
+
 2026-12-14 - [FIX] - Enforce mandatory non-empty Postman request URLs, schema-aware payloads, and read-only post-upsert URL audit
 
 Detalhes:
