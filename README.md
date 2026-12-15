@@ -529,4 +529,4 @@ To prevent `nievo-orchestrator` and domain subagents from invoking out-of-scope 
 ### How Agents Use the Manifests
 - **`nievo-orchestrator`**: Consults `agents.yaml` and `skills.yaml` during Phase 1 triage before classifying pipeline scope or delegating via `invoke_subagent`.
 - **Specialist Agents (`dotnet-admin`, `javascript-front-admin`, `documentation-admin`, `git-admin`)**: Embed an **Anti-Misuse Guide** summarizing the `trigger` and `out_of_scope` boundaries of their owned skills plus explicit handoff targets for out-of-scope work.
-- **Maintenance Rule**: Whenever a new custom agent or skill is added to `Nievo-AI`, update both `manifest/agents/agents.yaml` and `manifest/skills/skills.yaml` alongside its `.agents/` symlink registration.
+- **Maintenance Rule**: Whenever a new custom agent or skill is added to `Nievo-AI`, update both `manifest/agents/agents.yaml` and `manifest/skills/skills.yaml` alongside its `.agents/` symlink registration, and keep skill files concise (`Frontmatter -> Hard Rules -> Protocol -> Minimal Reference`) without duplicating rules or boilerplate templates across sections.
