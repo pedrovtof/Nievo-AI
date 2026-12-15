@@ -1,6 +1,6 @@
 ---
 name: dotnet-gen-service
-description: Performant .NET Service implementation with FluentValidation, EnumErrosApi numeric ID + message returns, strict <Verb><Action>Response adherence, and Cache-Aside/Model orchestration.
+description: Performant .NET Service implementation with simple, flat built-in FluentValidation request validators, EnumErrosApi numeric ID + message returns, strict <Verb><Action>Response adherence, and Cache-Aside/Model orchestration.
 ---
 
 # .NET Service Implementation (`dotnet-gen-service`)
@@ -10,7 +10,8 @@ description: Performant .NET Service implementation with FluentValidation, EnumE
 2. **Strict `<Verb><Action>Response` Contract Adherence**: Always return `<Verb><Action>Response` inside `ResponseApiSucess` (or `ResponsePaginationBase<<Verb><Action>Response>`). Never return anonymous objects (`new { ... }`), raw Entities, or uncontracted primitives.
 3. **Enum-Driven Business Rules**: Map every validation/error/status scenario in `Application/Interfaces/Enum/EnumErrosApi.cs` (`#region <MethodName>`, `<ENDPOINT>_<SERVICE>_<HTTP_STATUS>_<ERROR_NAME>`, XML `<summary>`, `[Description("...")]`). Never renumber existing enum values.
 4. **Performance & Layering**: Fail fast with FluentValidation before I/O; use `*Replica` for reads / `*Origin` for writes inside Models (never direct `DbContext`/SQL in Services); use Redis Cache-Aside for hot reference data; avoid N+1 (use Dapper `JOIN`s + `COUNT(*) OVER()` via [dotnet-gen-entity.md](./dotnet-gen-entity.md)); short-circuit empty paginated sets; use `await` end-to-end (never `.Result`, `.Wait()`, or `Task.Run`).
-5. **Zero `.env` Reads**: Never read `.env*` or `mcp_secrets.env`; never hardcode secrets.
+5. **Simple, Flat FluentValidation Request Validators**: Keep `Interfaces/Validator/<Verb><Action>ValidatorAsync.cs` flat and easy to read/edit. Chain only simple built-in FluentValidation rules directly on `RuleFor(x => x.<PropOrGetter>)` (`.NotEmpty()`, `.NotNull()`, `.EmailAddress()`, `.MinimumLength()`, `.MaximumLength()`, `.Length()`, `.GreaterThan()`, `.GreaterThanOrEqualTo()`, `.LessThan()`, `.LessThanOrEqualTo()`, `.InclusiveBetween()`, `.ExclusiveBetween()`, `.Matches()`, `.IsInEnum()`), each bound with `.WithErrorCode(((int)EnumErrosApi.<ENUM>).ToString())` and `.WithMessage(EnumErrosApi.<ENUM>.GetDescription())`. **Forbidden** in validators: nested `When(..., () => { ... })` blocks, whole-object `RuleFor(x => x)` with helper predicates (e.g., `.Must(HasAtLeastOneUpdatableField)`), and custom `.Must(x => ...)` lambdas reimplementing basic checks (e.g., `!string.IsNullOrWhiteSpace(x)`, `x!.Trim().Length > 1 && x.Trim().Length < 100`, `x!.Length <= 255`). Built-in format/length validators already skip `null` by default (and `.NotEmpty()` already rejects `null`, `""`, and whitespace); cross-field or business-state checks (e.g., "at least one updatable field" in `PATCH`) belong in the **Service**, not the Validator.
+6. **Zero `.env` Reads**: Never read `.env*` or `mcp_secrets.env`; never hardcode secrets.
 
 ---
 
@@ -20,11 +21,18 @@ description: Performant .NET Service implementation with FluentValidation, EnumE
 2. **Define `EnumErrosApi` Members**: Add XML `<summary>` + `[Description("...")]` under `#region <MethodName>`.
 3. **Complement Lower Layers & Sibling Skills**:
    - Missing Entity/View/`DbSet`/Model query -> invoke [dotnet-gen-entity.md](./dotnet-gen-entity.md).
-   - **Validator** (`Interfaces/Validator/<Verb><Action>ValidatorAsync.cs`): bind `(int)Enum` via `.WithErrorCode(...).WithMessage(...)` and map failures to `List<ApiMessageItem>` (`ResponseApiError`):
+   - **Validator** (`Interfaces/Validator/<Verb><Action>ValidatorAsync.cs`): keep rules flat using built-in FluentValidation checks bound to `(int)Enum` via `.WithErrorCode(...).WithMessage(...)`, and map failures to `List<ApiMessageItem>` (`ResponseApiError`):
      ```csharp
-     RuleFor(x => x.Amount).GreaterThan(0.00m)
-         .WithErrorCode(((int)EnumErrosApi.<ENUM>).ToString())
-         .WithMessage(EnumErrosApi.<ENUM>.GetDescription());
+     RuleFor(x => x.GetEmail())
+         .NotEmpty()
+             .WithErrorCode(((int)EnumErrosApi.<ENUM_EMPTY>).ToString())
+             .WithMessage(EnumErrosApi.<ENUM_EMPTY>.GetDescription())
+         .EmailAddress()
+             .WithErrorCode(((int)EnumErrosApi.<ENUM_INVALID>).ToString())
+             .WithMessage(EnumErrosApi.<ENUM_INVALID>.GetDescription());
+
+     // AVOID: When(..., () => { RuleFor(...); }), RuleFor(x => x).Must(HasAtLeastOneUpdatableField),
+     // or custom .Must(x => !string.IsNullOrWhiteSpace(x) / x!.Length <= 255). Put cross-field checks in the Service.
 
      if (!validatorResult.IsValid)
      {
