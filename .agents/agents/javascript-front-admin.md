@@ -1,0 +1,1 @@
+../../AI/GEMINI/agents/javascript-front-admin.md

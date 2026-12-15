@@ -1,10 +1,8 @@
 ---
 name: dbdiagram-database-diagram
-description: Reference link to dbdiagram.io (DBML) database schema guidelines.
+description: Reference pointer to dbdiagram.io (DBML) schema guidelines in diagram.md.
 ---
 
 # dbdiagram.io Database Diagram Skill
 
-This document references the primary DBML database diagram guidelines:
-
-👉 Please refer directly to [diagram.md](./diagram.md) for full syntax standards, rules, examples, and verification checklists.
+See [diagram.md](./diagram.md) for DBML standards and workflow. Never read `.env*` or `mcp_secrets.env`.

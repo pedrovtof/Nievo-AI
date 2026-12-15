@@ -1,0 +1,1 @@
+../../../AI/GEMINI/skills/programming/javascript/react/javascript-gen-next-mui-material-setup.md
