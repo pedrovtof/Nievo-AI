@@ -104,7 +104,7 @@ flowchart TD
 | **Seed & Reference Data Insert** | `python-alembic-gen-insert` | [python-alembic-gen-insert.md](../skills/sql/alembic/python-alembic-gen-insert.md) | Explicit audit values; verified `UNIQUE` before `ON CONFLICT`; FK-aware aliased `EXISTS` downgrade | `*/alembic/versions/*_insert_*.py` |
 | **.NET Entity, View & Model** | `dotnet-gen-entity` | [dotnet-gen-entity.md](../skills/programming/dotnet/dotnet-gen-entity.md) | Mandatory inputs; Entity + View (`<Name>View(<Name>Entity)`); ORM vs Dapper split; `active = true` default | `Entities/*.cs`, `Views/*.cs`, `DbContext`, `Models/*.cs` |
 | **.NET Controller & Contracts** | `dotnet-gen-controller` | [dotnet-gen-controller.md](../skills/programming/dotnet/dotnet-gen-controller.md) | Mandatory `<Verb><Action>Response`; `I<Context>Service` + `NotImplementedException` stub; DI registration | `Controllers/*.cs`, `Request/*.cs`, `Response/*.cs`, `Services/*.cs` |
-| **.NET Service & Business Logic** | `dotnet-gen-service` | [dotnet-gen-service.md](../skills/programming/dotnet/dotnet-gen-service.md) | `EnumErrosApi` `{ code, message }`; strict `<Verb><Action>Response` return; `FluentValidation` before I/O | `Services/Base/*.cs`, `Validator/*.cs`, `EnumErrosApi.cs` |
+| **.NET Service & Business Logic** | `dotnet-gen-service` | [dotnet-gen-service.md](../skills/programming/dotnet/dotnet-gen-service.md) | `EnumErrosApi` `{ code, message }`; strict `<Verb><Action>Response` return; flat built-in `FluentValidation` before I/O (no `When`/`RuleFor(x => x)`/custom `.Must`) | `Services/Base/*.cs`, `Validator/*.cs`, `EnumErrosApi.cs` |
 | **.NET xUnit Test Suite** | `dotnet-gen-test` | [dotnet-gen-test.md](../skills/programming/dotnet/dotnet-gen-test.md) | Hard stop if Controller/Service unfinished; 100% handled return coverage; `ITestOutputHelper` logging | `Build/Request/*.cs`, `Mocks/Fakers/*.cs`, `API/**/*Test.cs` |
 
 ### 3.1 Anti-Misuse Guide (Manifest Routing Reference)
@@ -119,7 +119,7 @@ Consulte [agents.yaml](../../../manifest/agents/agents.yaml) e [skills.yaml](../
 | **`python-alembic-gen-insert`** | Criar migrations de seed/carga (`INSERT`) com auditoria e rollback FK-aware | Alterações DDL estruturais ou código C# |
 | **`dotnet-gen-entity`** | Gerar Entity + `<Name>View` + `DbContext` + Model (ORM vs Dapper) | Migrations Alembic, Controllers, Services, xUnit ou frontend JS |
 | **`dotnet-gen-controller`** | Gerar Controller enxuto, Request, `<Verb><Action>Response`, `I<Context>Service` e stub | Lógica de negócio em Services, queries SQL/ORM diretas, Alembic ou xUnit |
-| **`dotnet-gen-service`** | Implementar Service com `FluentValidation`, `EnumErrosApi` e retorno estrito de Response | Migrations Alembic, rotas HTTP no Controller, testes xUnit ou Postman |
+| **`dotnet-gen-service`** | Implementar Service com `FluentValidation` plano (regras nativas simples, sem `When`/`RuleFor(x => x)`/`.Must` customizado), `EnumErrosApi` e retorno estrito de Response | Migrations Alembic, rotas HTTP no Controller, testes xUnit ou Postman |
 | **`dotnet-gen-test`** | Gerar/rodar testes xUnit com `ITestOutputHelper` após Controller/Service prontos | Testes Jest/RTL, endpoints ainda com `NotImplementedException` ou Postman |
 
 **Handoffs fora de escopo (`out_of_scope` do `dotnet-admin`)**:
@@ -197,7 +197,7 @@ Follow [dotnet-gen-entity.md](../skills/programming/dotnet/dotnet-gen-entity.md)
    - Register every validation error, business rule failure, and confirmation status in `EnumErrosApi` with XML `<summary>` and `[Description("...")]`.
    - Expose `{ "code": (int)enumValue, "message": enumValue.GetDescription() }` via `ApiMessageItem` for handled errors and status confirmations.
    - Strictly return `<Verb><Action>Response` inside `ResponseApiSucess` (or `ResponsePaginationBase<<Verb><Action>Response>` for paginated endpoints) — never return anonymous objects, raw Entities, or uncontracted payloads.
-   - Validate inputs with `FluentValidation` before any Redis or database I/O, delegate all database queries to Model classes, apply Cache-Aside for hot reference data, maintain Origin/Replica read-write separation, and avoid N+1 queries.
+   - Validate inputs before any Redis or database I/O using flat, simple built-in `FluentValidation` rules chained directly on `RuleFor(x => x.<PropOrGetter>)` (forbid nested `When(..., () => { ... })` blocks, whole-object `RuleFor(x => x)`, and custom `.Must(...)` lambdas; keep cross-field checks in the Service), delegate all database queries to Model classes, apply Cache-Aside for hot reference data, maintain Origin/Replica read-write separation, and avoid N+1 queries.
    - Run `dotnet build` to verify compilation.
 
 ### Phase 6: .NET Test Suite & Build/Test Verification (`dotnet-gen-test`)
@@ -262,6 +262,6 @@ Provide a concise summary listing:
 - [ ] All Alembic migrations confirmed by the user, idempotent, <=63-byte named, audit-column compliant, and cleanly reversible in `downgrade()`.
 - [ ] Every generated `.NET` Entity has a mandatory `<Name>View` with parameterless and Entity constructors, proper `DbSet` registration, ORM/Dapper separation, and default `active = true` filtering.
 - [ ] Every scaffolded endpoint has Request + mandatory `<Verb><Action>Response` contracts, `I<Context>Service`, DI registration, and thin Controller delegation.
-- [ ] Service implementation uses `FluentValidation` before I/O, `EnumErrosApi` `{ code, message }`, strict `<Verb><Action>Response` returns, Origin/Replica split, and zero N+1 queries.
+- [ ] Service implementation uses flat built-in `FluentValidation` rules before I/O (zero `When(..., () => { ... })`, `RuleFor(x => x)`, or custom `.Must(...)`), `EnumErrosApi` `{ code, message }`, strict `<Verb><Action>Response` returns, Origin/Replica split, and zero N+1 queries.
 - [ ] Controller and Service verified ready before generating xUnit tests covering 100% of handled returns with `ITestOutputHelper` logging.
 - [ ] `dotnet build` and `dotnet test --logger "console;verbosity=detailed"` pass with zero failures or skipped tests, and handoff summary prepared for `documentation-admin` and `git-admin`.

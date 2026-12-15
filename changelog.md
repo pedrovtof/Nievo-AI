@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-15 - [FIX] - Enforce simple and flat FluentValidation request validators in .NET skills and agent
+
+Detalhes:
+
+- Update AI/GEMINI/skills/programming/dotnet/dotnet-gen-service.md with Hard Rule #5 requiring flat, simple built-in FluentValidation rules chained directly on RuleFor(x => x.<PropOrGetter>) and forbidding nested When(..., () => { ... }) blocks, whole-object RuleFor(x => x) predicates, and custom .Must(...) lambdas (moving cross-field checks to the Service), and update the validator code example - pedrovotf - 2026-12-15 - #20 - PENDING
+- Update AI/GEMINI/skills/programming/dotnet/dotnet-gen-test.md Hard Rule #2 to enforce 1 simple, direct [Fact] per built-in FluentValidation rule without over-engineered helpers or redundant permutations - pedrovotf - 2026-12-15 - #20 - PENDING
+- Synchronize flat FluentValidation request validator standards across AI/GEMINI/agents/dotnet-admin.md, manifest/skills/skills.yaml, manifest/agents/agents.yaml, and README.md - pedrovotf - 2026-12-15 - #20 - PENDING
+
 2026-12-15 - [REFACTOR] - Reduce token footprint across all 29 AI skills while preserving core fundamentals
 
 Detalhes:
