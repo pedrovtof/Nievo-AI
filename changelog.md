@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-15 - [FIX] - Enforce parameterized Dapper SQL for JOINs and complex AND/OR queries in .NET skills and agent
+
+Detalhes:
+
+- Update AI/GEMINI/skills/programming/dotnet/dotnet-gen-entity.md (frontmatter, Hard Rule #3, and Model code examples) to restrict EF Core ORM strictly to simple single-table &&-only operations (including simple IN via ids.Contains) and mandate parameterized Dapper SQL (DynamicParameters) for JOINs, COUNT(*) OVER(), and complex SELECT/UPDATE/DELETE operations with OR, grouped AND/OR predicates, subqueries/CTEs, or complex ExecuteUpdateAsync/ExecuteDeleteAsync (_ReplicaDatabase for reads, _OriginDatabase ExecuteAsync for complex writes/deletes, = ANY(@ids) on PostgreSQL / IN @ids on SQL Server/MySQL) - pedrovotf - 2026-12-15 - #22 - PENDING
+- Synchronize EF Core ORM vs parameterized Dapper SQL rules across AI/GEMINI/skills/programming/dotnet/dotnet-gen-service.md, AI/GEMINI/agents/dotnet-admin.md, manifest/skills/skills.yaml, manifest/agents/agents.yaml, and README.md - pedrovotf - 2026-12-15 - #22 - PENDING
+
 2026-12-15 - [FIX] - Enforce simple and flat FluentValidation request validators in .NET skills and agent
 
 Detalhes:

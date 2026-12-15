@@ -50,7 +50,7 @@ skills_index:
   # ============================================================================
   - id: "dotnet-gen-entity"
     category: "backend-dotnet"
-    trigger: "Gerar Entities C#/.NET a partir de revisões Alembic, View obrigatória com construtor a partir da Entity, registro em DbContext e Models com separação EF Core ORM (tabela única) vs Dapper (JOINs) e filtro padrão active = true."
+    trigger: "Gerar Entities C#/.NET a partir de revisões Alembic, View obrigatória com construtor a partir da Entity, registro em DbContext e Models com separação EF Core ORM (tabela única simples com &&/IN) vs Dapper SQL parametrizado (JOINs e queries/UPDATE/DELETE complexos com AND/OR) e filtro padrão active = true."
     out_of_scope: "Migrations SQL/Alembic, controllers HTTP, regras de negócio em Services, testes xUnit ou frontend JavaScript."
     target_agent: "dotnet-admin"
     path: "AI/GEMINI/skills/programming/dotnet/dotnet-gen-entity.md"
