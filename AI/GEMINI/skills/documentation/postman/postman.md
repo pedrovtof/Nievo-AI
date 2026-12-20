@@ -57,7 +57,7 @@ Strip project prefixes and structural dirs (`src`, `apps`, `services`, `packages
 
 ### 2. Errors (`/testes/error_<enum_name>_<expected_status>`)
 - Cover **100%** of handled errors (FluentValidation, auth middleware `error_unauthorized_401` / `error_forbidden_403`, domain/service guards, DB conflicts).
-- **Enum Normalization**: From `.NET` `EnumErrosApi` (`<ENDPOINT>_<SERVICE>_<STATUS>_<ERROR_NAME>`), strip prefix -> `error_<error_name_snake_case>_<status>` (e.g., `error_user_already_exists_400`), and record full Enum symbol, numeric code, `[Description]`, precondition, and `cURL` in `description`. Adapt other language enums directly to `snake_case`.
+- **Enum Normalization**: From a `.NET` `<ApiErrorsEnum>` (`<ENDPOINT>_<SERVICE>_<STATUS>_<ERROR_NAME>`), strip prefix -> `error_<error_name_snake_case>_<status>` (e.g., `error_user_already_exists_400`), and record full Enum symbol, numeric code, `[Description]`, precondition, and `cURL` in `description`. Adapt other language enums directly to `snake_case`.
 - Omit `Authorization` or send literal invalid token for `401`/`403` tests; keep `{{host_<module>}}:{{host_port_<module>}}` and literal trigger inputs. Optional static `pm.test(...)` metadata allowed (never executed).
 
 ### 3. Stress (`/testes/stress_<scenario>_<expected_status>`)
@@ -117,7 +117,7 @@ Add only contextual scenarios fitting the endpoint (`stress_oversized_payload_40
                     "path": ["api", "v1", "banks", ":id"],
                     "variable": [{ "key": "id", "value": "999999" }]
                   },
-                  "description": "**Error Enum**: `EnumErrosApi.DELETEUSERBANKASYNC_CORESERVICE_404_USER_BANK_NOT_FOUND`\n**Expected**: `404 Not Found`\n### cURL\n```bash\ncurl --location --request DELETE 'http://localhost:5000/api/v1/banks/999999' --header 'Authorization: Bearer <SEU_TOKEN_JWT>'\n```"
+                  "description": "**Error Enum**: `<ApiErrorsEnum>.DELETEUSERBANKASYNC_CORESERVICE_404_USER_BANK_NOT_FOUND`\n**Expected**: `404 Not Found`\n### cURL\n```bash\ncurl --location --request DELETE 'http://localhost:5000/api/v1/banks/999999' --header 'Authorization: Bearer <SEU_TOKEN_JWT>'\n```"
                 }
               }]
             }

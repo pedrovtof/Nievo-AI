@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-20 - [FIX] - Fix US English spelling, templatize hardcoded names, and remove FluentAssertions in .NET skills and agent
+
+Detalhes:
+
+- Review and fix US English spelling across all .NET skills and agent (ResponseApiSucess -> <ApiSuccessResponse>, SGBD -> DBMS, cancelledStatusId -> canceledStatusId, Decimal -> decimal, UUID SQL mapping) in AI/GEMINI/skills/programming/dotnet/dotnet-gen-entity.md, dotnet-gen-controller.md, dotnet-gen-service.md, dotnet-gen-test.md, AI/GEMINI/agents/dotnet-admin.md, and README.md - pedrovotf - 2026-12-20 - #30 - PENDING
+- Replace JsonWebToken/JsonWebTokenService with service-owned <AuthService> and convert hardcoded database, response, enum, and test names (_OriginDatabase, _ReplicaDatabase, ResponsePaginationBase<T>, ResponseApiError, ApiMessageItem, EnumErrosApi, AccountsServiceTestBase, UsersServiceTestBase, DbContextMockFactory) into project-discovered template placeholders with a mandatory interactive user prompt gate when absent across all four .NET skills, AI/GEMINI/agents/dotnet-admin.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and AI/GEMINI/skills/documentation/postman/postman.md - pedrovotf - 2026-12-20 - #30 - PENDING
+- Remove FluentAssertions completely from AI/GEMINI/skills/programming/dotnet/dotnet-gen-test.md, AI/GEMINI/agents/dotnet-admin.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md, enforcing native xUnit Assert.* assertions alongside NSubstitute and Bogus - pedrovotf - 2026-12-20 - #30 - PENDING
+
 2026-12-15 - [REFACTOR] - Optimize custom agents token footprint and orchestration efficiency
 
 Detalhes:
