@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/git/pull-request.md
+../../../AI/skills/git/pull-request.md

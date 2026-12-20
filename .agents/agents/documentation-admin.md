@@ -1,1 +1,1 @@
-../../AI/GEMINI/agents/documentation-admin.md
+../../AI/agents/documentation-admin.md

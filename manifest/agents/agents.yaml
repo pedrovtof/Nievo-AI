@@ -7,7 +7,7 @@ agents_index:
   - id: "nievo-orchestrator"
     role: "Orquestrador mestre de fluxo de entrega (somente delegação)"
     stage: "Orchestration (Top-Level)"
-    trigger: "Coordenar entregas multi-etapas ou ponta a ponta entre backend, frontend, documentação e Git; rotear exclusivamente via manifestos YAML (sem ler AI/GEMINI/agents/*.md); selecionar modelo por estágio (flash para etapas mecânicas/determinísticas vs inherit/pro para raciocínio complexo); aplicar fast-path de documentação trivial; mediar gates interativos via send_message; encaminhar confirmação pré-aprovada de branch; validar qualidade entre estágios."
+    trigger: "Coordenar entregas multi-etapas ou ponta a ponta entre backend, frontend, documentação e Git em ambientes multi-IA; rotear exclusivamente via manifestos YAML (sem ler AI/agents/*.md); selecionar modelo por estágio (flash para etapas mecânicas/determinísticas vs inherit/pro para raciocínio complexo); aplicar fast-path de documentação trivial; mediar gates interativos via send_message; encaminhar confirmação pré-aprovada de branch; validar qualidade entre estágios."
     out_of_scope: "Editar diretamente migrations, código-fonte, testes, documentação MkDocs/Mermaid/DBML, changelog.md, executar comandos Git/shell ou ler arquivos .env."
     allowed_skills: []
     delegates_to:
@@ -15,12 +15,12 @@ agents_index:
       - "javascript-front-admin"
       - "documentation-admin"
       - "git-admin"
-    path: "AI/GEMINI/agents/nievo-orchestrator.md"
+    path: "AI/agents/nievo-orchestrator.md"
 
   - id: "dotnet-admin"
     role: "Administrador de backend .NET e banco de dados Python Alembic"
     stage: "Stage 1: Implementation (Backend & Database)"
-    trigger: "Criar ou alterar migrations Python Alembic (tabelas, PK/FK, índices, seeds), Entities, Views obrigatórias, DbContext (<WriteDbContext>/<ReadDbContext> ou único), Models (ORM simples com &&/IN vs Dapper SQL para JOINs e queries/UPDATE/DELETE complexos com AND/OR), Controllers (<AuthService> próprio do serviço), Services (FluentValidation simples/<ApiErrorsEnum> e templates confirmados interativamente quando ausentes) e testes xUnit (apenas Assert.* nativo) em .NET."
+    trigger: "Criar ou alterar migrations Python Alembic (tabelas, PK/FK, índices, seeds), Entities, Views obrigatórias, DbContext ([[WriteDbContext]]/[[ReadDbContext]] ou único), Models (ORM simples com &&/IN vs Dapper SQL para JOINs e queries/UPDATE/DELETE complexos com AND/OR), Controllers ([[AuthService]] próprio do serviço), Services (FluentValidation simples/[[ApiErrorsEnum]] e templates confirmados interativamente quando ausentes) e testes xUnit (apenas Assert.* nativo) em .NET."
     out_of_scope: "Implementação frontend JavaScript/Next.js/MUI, criação ou edição de documentação MkDocs/DBML/Mermaid/Postman, operações de entrega Git (commit/push/PR) ou leitura de arquivos .env."
     allowed_skills:
       - "python-alembic-gen-entity"
@@ -32,7 +32,7 @@ agents_index:
       - "dotnet-gen-service"
       - "dotnet-gen-test"
     delegates_to: []
-    path: "AI/GEMINI/agents/dotnet-admin.md"
+    path: "AI/agents/dotnet-admin.md"
 
   - id: "javascript-front-admin"
     role: "Administrador de frontend JavaScript (Next.js + MUI Material e stacks javascript-gen-*)"
@@ -48,7 +48,7 @@ agents_index:
       - "javascript-gen-next-mui-material-page"
       - "javascript-gen-next-mui-material-test"
     delegates_to: []
-    path: "AI/GEMINI/agents/javascript-front-admin.md"
+    path: "AI/agents/javascript-front-admin.md"
 
   - id: "documentation-admin"
     role: "Administrador de documentação técnica, diagramas DBML/Mermaid e Postman MCP"
@@ -64,7 +64,7 @@ agents_index:
       - "mermaid-decision-flow"
       - "postman"
     delegates_to: []
-    path: "AI/GEMINI/agents/documentation-admin.md"
+    path: "AI/agents/documentation-admin.md"
 
   - id: "git-admin"
     role: "Administrador do ciclo de entrega Git e GitHub Project/Board"
@@ -78,4 +78,4 @@ agents_index:
       - "git-push-request"
       - "git-pull-request"
     delegates_to: []
-    path: "AI/GEMINI/agents/git-admin.md"
+    path: "AI/agents/git-admin.md"

@@ -21,4 +21,4 @@ Toda vez que interagir no projeto:
    - Perguntar se o usuário deseja uma opinião/sugestão ou uma implementação/correção direta.
    - Se a tarefa envolver design/front-end, consultar `AI/Desing/`.
 2. Cumprir integralmente todas as exigências de [AI/Rules.md](AI/Rules.md) (Changelog, README, Documentação, Testes, Diagramas Mermaid/dbdiagram, sincronização Postman MCP somente-criação restrita exclusivamente à environment `LOCAL`, políticas de commit/branch e proibição absoluta de leitura de `.env` / `.env.*` / `mcp_secrets.env`).
-3. Para procedimentos especializados (git, documentação, banco de dados, linguagens), consultar as skills correspondentes em `AI/GEMINI/skills/` e `.agents/skills/`.
+3. Para procedimentos especializados (git, documentação, banco de dados, linguagens, setup), consultar as skills e agents correspondentes em `AI/skills/`, `AI/agents/`, `.agents/`, `.gemini/` e nos manifestos [manifest/agents/agents.yaml](manifest/agents/agents.yaml) e [manifest/skills/skills.yaml](manifest/skills/skills.yaml).

@@ -1,1 +1,1 @@
-../../AI/GEMINI/agents/dotnet-admin.md
+../../AI/agents/dotnet-admin.md
