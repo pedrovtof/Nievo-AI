@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-20 - [REFACTOR] - Restructure project for multi-AI compatibility (Anthropic Claude, OpenAI, DeepSeek) and standardize template placeholders
+
+Detalhes:
+
+- Promote canonical agents, skills, and gitignore from AI/GEMINI/ to AI/ (AI/agents/, AI/skills/, AI/.gitignore), remove AI/GEMINI/, update all 33 symlinks in .agents/ and relative links, and migrate all AI/GEMINI/ references across AI/Rules.md, AI/agents/*.md, AI/skills/**/*.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, GEMINI.md, and README.md - pedrovotf - 2026-12-20 - #31 - PENDING
+- Standardize template replacement placeholders from <NAME_OF_SOMETHING> to [[NAME_OF_SOMETHING]] across 38 files (skill YAML frontmatters, Markdown templates, AI/skills/setup/templates/mcp_config.example.json, mcp_secrets_example.txt, manifest/*.yaml, and README.md) to ensure Anthropic Claude and multi-AI compatibility while preserving real C# generics, JSX/MUI syntax, Mermaid/UML connectors, and Postman runtime variables - pedrovotf - 2026-12-20 - #31 - PENDING
+- Add 7 multi-AI directive files derived from GEMINI.md (CLAUDE.md, AGENTS.md, DEEPSEEK.md, .github/copilot-instructions.md, .cursor/rules/nievo-rules.mdc, .windsurf/rules/nievo-rules.md, .clinerules/nievo-rules.md) and 15 relative hub-and-spoke symlinks pointing to .agents/ across .gemini/, .claude/, .codex/, .opencode/, .roo/, .cline/, .github/, .cursor/, and .windsurf/ - pedrovotf - 2026-12-20 - #31 - PENDING
+- Update AI/skills/setup/setup.md, manifests, and README.md to enforce mandatory setup of all 8 multi-AI directive files, all 15 hub-and-spoke virtual links (Linux/macOS and Windows), and gitignored local MCP links (.mcp.json, .cursor/mcp.json), and document Antigravity tools whitelist behavior in Claude Code - pedrovotf - 2026-12-20 - #31 - PENDING
+
 2026-12-20 - [FIX] - Fix US English spelling, templatize hardcoded names, and remove FluentAssertions in .NET skills and agent
 
 Detalhes:

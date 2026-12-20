@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/documentation/mermaid/decision-flow-diagram.md
+../../../AI/skills/documentation/mermaid/decision-flow-diagram.md

@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/programming/javascript/react/javascript-gen-next-mui-material-templates.md
+../../../AI/skills/programming/javascript/react/javascript-gen-next-mui-material-templates.md

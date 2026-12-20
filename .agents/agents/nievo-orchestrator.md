@@ -1,1 +1,1 @@
-../../AI/GEMINI/agents/nievo-orchestrator.md
+../../AI/agents/nievo-orchestrator.md
