@@ -8,7 +8,7 @@ description: "Standardized .NET Web API Program.cs/Startup.cs generator: DotNetE
 ## Hard Rules
 1. **Discover & Confirm**: Inspect `.slnx`/`.sln`, target API `.csproj` (`[[ApiProject]]` / `[[PROJECT_NAME]].[[ApiModule]]`), `[[PROJECT_NAME]].Application`, existing `Program.cs`/`Startup.cs`, `[[ApiResponsePipelineExtensions]]`, `[[GlobalExceptionMiddleware]]`, `[[AuthConfig]]`, `[[AuthService]]`, DB contexts, and `env-example.txt`/`.env-example`. Before generating/overwriting, confirm: target `.csproj`, Swagger `[[ApiTitle]]`/`[[ApiVersion]]`, CORS (permissive default vs. restricted origins), auth mode (JWT Bearer via `[[AuthConfig]]` vs. none/custom), and missing template types — **stop and ask** if required types do not exist.
 2. **Separation of Concerns**: `Program.cs` runs bootstrap only; `Startup.cs` sets `Configuration` and `ValidatorOptions.Global.DefaultRuleLevelCascadeMode = CascadeMode.Stop;` in its constructor and splits setup into `ConfigureServices`, `Configure`, and `ConfigureSwagger`.
-3. **Pipeline Order & Single DI Lifetime**: Enforce the exact `Configure` order below (omit `UseAuthentication()` only if auth mode is none). Never register a service under conflicting lifetimes (e.g., never `AddSingleton` and `AddScoped` for cache).
+3. **Pipeline Order & Single DI Lifetime**: Register `app.[[UseGlobalExceptionMiddleware]]();` **first** in `Configure`, immediately before `app.UseCors()` and `app.UseAuthentication()`/`app.UseAuthorization()`, so `[[GlobalExceptionMiddleware]]` captures authentication, authorization, CORS, and controller exceptions without letting them escape unhandled (never move it after CORS or Auth; omit `UseAuthentication()` only if auth mode is none). Enforce the exact `Configure` order below, and never register a service under conflicting lifetimes (e.g., never `AddSingleton` and `AddScoped` for cache).
 4. **Docs, Logs & `.env` Safety**: Add XML `<summary>` on `Startup`, constructor, `Configuration`, and public methods; use US English `Console.WriteLine` logs (`Configured`, `Built`, `Initialized`). Never read/edit `.env`, `.env.*`, or `mcp_secrets.env`; add new env keys as empty/placeholder values in `env-example.txt`/`.env-example`.
 
 ## Execution Protocol
@@ -38,7 +38,14 @@ description: "Standardized .NET Web API Program.cs/Startup.cs generator: DotNetE
        - Transient: `AddTransient<[[AuthConfig]]>()`.
        - Scoped: `// Others` (`[[AuthService]]`, `[[InfraProvider]]`), `// Models` (`[[Domain]]Model`), `// Services` (`I[[Context]]Service, [[Context]]Service`).
    - **`Configure(WebApplication app, IWebHostEnvironment env)`**: exact order:
-     `app.[[UseGlobalExceptionMiddleware]]();` -> `app.UseCors();` -> `app.UseAuthentication();` -> `app.UseAuthorization();` -> `app.MapControllers();` -> `app.Run();`
+     ```csharp
+     app.[[UseGlobalExceptionMiddleware]](); // Must precede UseCors/UseAuthentication/UseAuthorization to capture auth/authz errors
+     app.UseCors();
+     app.UseAuthentication(); // Omit only when auth mode is none
+     app.UseAuthorization();
+     app.MapControllers();
+     app.Run();
+     ```
    - **`ConfigureSwagger(IServiceCollection services)`**: `AddSwaggerGen`:
      - `SwaggerDoc("[[ApiVersion]]", new OpenApiInfo { Title = "[[ApiTitle]]", Version = "[[ApiVersion]]" })`
      - `IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml"))`
