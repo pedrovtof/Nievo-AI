@@ -57,14 +57,14 @@ skills_index:
 
   - id: "dotnet-gen-controller"
     category: "backend-dotnet"
-    trigger: "Criar ou estender Controllers Web API .NET enxutos com descoberta/confirmação interativa de templates ausentes ([[ApiSuccessResponse]], [[PaginatedResponseBase]]<T>, [[ApiErrorResponse]], [[AuthService]] próprio do serviço), contratos Request e Response obrigatórios ([[Verb]][[Action]]Response), interface I[[Context]]Service, registro de DI e stub inicial com NotImplementedException."
+    trigger: "Criar ou estender Controllers Web API .NET enxutos (ControllerBase) com descoberta/confirmação interativa de templates ausentes ([[ApiSuccessResponse]], [[PaginatedResponseBase]]<T>, [[ApiErrorResponse]], [[AuthService]] próprio do serviço), contratos Request e Response obrigatórios ([[Verb]][[Action]]Response), interface I[[Context]]Service, registro de DI e stub desacoplado [[Context]]Service : I[[Context]]Service com NotImplementedException (sem herança de Controller/ControllerBase)."
     out_of_scope: "Implementação da lógica de negócio nos Services, consultas SQL/ORM diretas, migrations Alembic ou testes xUnit."
     target_agent: "dotnet-admin"
     path: "AI/skills/programming/dotnet/dotnet-gen-controller.md"
 
   - id: "dotnet-gen-service"
     category: "backend-dotnet"
-    trigger: "Implementar lógica de negócio performática em Services .NET com descoberta/confirmação interativa de templates ausentes ([[ApiErrorsEnum]], [[ApiErrorItem]], envelopes de resposta), validadores FluentValidation simples e planos antes de I/O (regras nativas diretas, sem blocos When, RuleFor(x => x) ou .Must customizados), códigos estruturados ({ code, message }), retorno estrito de [[Verb]][[Action]]Response e uso de Models/Cache-Aside."
+    trigger: "Implementar lógica de negócio performática em Services .NET desacopladas (sem herança de Controller/ControllerBase, retornando ObjectResult/OkObjectResult/BadRequestObjectResult concretos) com descoberta/confirmação interativa de templates ausentes ([[ApiErrorsEnum]], [[ApiErrorItem]], envelopes de resposta), validadores FluentValidation simples e planos antes de I/O (regras nativas diretas, sem blocos When, RuleFor(x => x) ou .Must customizados), códigos estruturados ({ code, message }), retorno estrito de [[Verb]][[Action]]Response e uso de Models/Cache-Aside."
     out_of_scope: "Criação de migrations Alembic, definição de rotas HTTP no Controller, geração de testes xUnit ou sincronização Postman."
     target_agent: "dotnet-admin"
     path: "AI/skills/programming/dotnet/dotnet-gen-service.md"

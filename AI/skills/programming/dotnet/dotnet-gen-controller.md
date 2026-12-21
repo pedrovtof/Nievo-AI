@@ -1,15 +1,15 @@
 ---
 name: dotnet-gen-controller
-description: "Scaffolding thin .NET Web API controllers, Request and mandatory Response DTOs ([[Verb]][[Action]]Response), service-owned [[AuthService]] claim extraction, I[[Context]]Service, DI registration, and NotImplementedException service stubs."
+description: "Scaffolding thin .NET Web API controllers (ControllerBase), Request and mandatory Response DTOs ([[Verb]][[Action]]Response), service-owned [[AuthService]] claim extraction, I[[Context]]Service, DI registration, and decoupled NotImplementedException service stubs (no Controller/ControllerBase inheritance)."
 ---
 
 # .NET Controller Generator (`dotnet-gen-controller`)
 
 ## Hard Rules
 1. **Project-First Template Discovery & Ask-If-Missing Gate**: Always inspect the project first to identify existing `[[ApiSuccessResponse]]`, `[[PaginatedResponseBase]]<T>`, `[[ApiErrorResponse]]`, the service's own `[[AuthService]]` (and `[[GetClaimMethod]]`), `[[ClaimRequestBase]]`, `[[PaginationRequestBase]]`, `[[PaginationClaimRequestBase]]`, and `[[EnumExtensions]]`. **Whenever any required template type or service does not exist in the project, STOP and ask the user** (name, path, contract, or whether to create it) before generating code.
-2. **Mandatory `NotImplementedException` Service Stub**: Whenever adding an endpoint linking Controller -> `I[[Context]]Service`, add the signature to `I[[Context]]Service` and create/update `Application/Services/Base/[[Context]]Service.cs` throwing `new NotImplementedException();`. Business logic belongs exclusively to [dotnet-gen-service.md](./dotnet-gen-service.md).
+2. **Mandatory Decoupled `NotImplementedException` Service Stub**: Whenever adding an endpoint linking Controller -> `I[[Context]]Service`, add the signature to `I[[Context]]Service` and create/update `Application/Services/Base/[[Context]]Service.cs` implementing `I[[Context]]Service` only (`public class [[Context]]Service : I[[Context]]Service`) and throwing `new NotImplementedException();`. **Never** inherit `Controller` or `ControllerBase` (nor import/couple to any `Controller`/`BaseController`) in a Service class. Business logic belongs exclusively to [dotnet-gen-service.md](./dotnet-gen-service.md).
 3. **Mandatory Dedicated Response Contract**: Every endpoint **must** have `Application/Interfaces/Response/[[Verb]][[Action]]Response.cs` (for data payloads, paginated items inside `[[PaginatedResponseBase]]<[[Verb]][[Action]]Response>`, and status/confirmation `{ Code, Message }` responses alike).
-4. **Thin Controllers & Service-Owned Authorization**: Controllers only route, authorize, extract claims/headers through the service's own `[[AuthService]]` (`_[[authService]].[[GetClaimMethod]](authorization, "[[claim]]")` — each service owns its own authorization service), and delegate to `_[[context]]Service.[[MethodName]](request)` — zero validation or business logic.
+4. **Thin Controllers & Service-Owned Authorization**: Only Web API Controllers inherit `ControllerBase` (or the project's discovered base controller) — never Services. Controllers only route, authorize, extract claims/headers through the service's own `[[AuthService]]` (`_[[authService]].[[GetClaimMethod]](authorization, "[[claim]]")` — each service owns its own authorization service), and delegate to `_[[context]]Service.[[MethodName]](request)` — zero validation or business logic.
 5. **Zero `.env` Reads**: Never read `.env*` or `mcp_secrets.env` (inspect only `.env-example` / `env-example.txt`); never hardcode credentials.
 
 ---
@@ -25,14 +25,14 @@ description: "Scaffolding thin .NET Web API controllers, Request and mandatory R
      - Status/confirmation: `[JsonPropertyName("code")] public int Code { get; set; }`, `[JsonPropertyName("message")] public string Message { get; set; }`, parameterless constructor + `public [[Verb]][[Action]]Response(System.Enum enumValue) { Code = Convert.ToInt32(enumValue); Message = enumValue.GetDescription(); }` (via `[[EnumExtensions]]`).
 4. **Service Interface & Stub**:
    - Create/update `Application/Interfaces/Services/I[[Context]]Service.cs` (or `IPublic[[Context]]Service` / `IPrivate[[Context]]Service`) with `Task<IActionResult> [[MethodName]]([[Verb]][[Action]]Request request);`.
-   - Create/update `Application/Services/Base/[[Context]]Service.cs` (`public class [[Context]]Service : Controller, I[[Context]]Service`) throwing `new NotImplementedException();`.
-5. **Controller** (`[[ApiProject]]/Controllers/[[Scope]]/v1/[[Context]]Controller.cs`):
+   - Create/update `Application/Services/Base/[[Context]]Service.cs` (`public class [[Context]]Service : I[[Context]]Service`) throwing `new NotImplementedException();`. **Never** inherit `Controller` or `ControllerBase` (nor import/couple to `Controller`/`BaseController`) in a Service class.
+5. **Controller** (`[[ApiProject]]/Controllers/[[Scope]]/v1/[[Context]]Controller.cs` — inherits `ControllerBase`, or the project's discovered base controller when one exists):
    ```csharp
    namespace [[ApiProject]].Controllers.[[Scope]];
 
    [ApiController]
    [Route("api/[[scope_lower]]/v1/[controller]")]
-   public class [[Context]]Controller : Controller
+   public class [[Context]]Controller : ControllerBase
    {
        private readonly I[[Context]]Service _[[context]]Service;
        private readonly [[AuthService]] _[[authService]]; // Service-owned authorization service (interface or concrete type)
