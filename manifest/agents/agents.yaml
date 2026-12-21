@@ -37,7 +37,7 @@ agents_index:
   - id: "javascript-front-admin"
     role: "Administrador de frontend JavaScript (Next.js + MUI Material e stacks javascript-gen-*)"
     stage: "Stage 1: Implementation (Frontend)"
-    trigger: "Descobrir stacks javascript-gen-* disponíveis, confirmar stack e padrões com o usuário e orquestrar setup, remoção de boilerplate, temas light/dark (Stitch/AI/Desing), textos multi-idioma (content/index.json), imagens, templates, componentes de seção, páginas e testes Jest/RTL."
+    trigger: "Descobrir stacks javascript-gen-* disponíveis, confirmar stack e padrões com o usuário e orquestrar setup, remoção de boilerplate, temas light/dark (Stitch/Design), textos multi-idioma (content/index.json), imagens, templates, componentes de seção, páginas e testes Jest/RTL."
     out_of_scope: "Backend C#/.NET, migrations Python Alembic, documentação MkDocs/DBML/Mermaid/Postman, operações de entrega Git (commit/push/PR) ou leitura de arquivos .env."
     allowed_skills:
       - "javascript-gen-next-mui-material-setup"

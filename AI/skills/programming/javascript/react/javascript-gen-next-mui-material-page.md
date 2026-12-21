@@ -17,7 +17,7 @@ description: "Assemble Next.js + MUI pages at BASE/page/[[PAGE_NAME]]/index.js w
 
 1. **Locate or Bootstrap `content/index.json`**:
    - If absent, create `BASE/core/global/content/index.json` (`{ "pt-br": { "HOME": { "MAIN": { "SAMPLE": { "header": "Título de exemplo", "image_1_path": "/images/placeholder.png" } } } }, "en-us": { "HOME": { "MAIN": { "SAMPLE": { "header": "Sample title", "image_1_path": "/images/placeholder.png" } } } } }`) and `index.js` (`export const translations = contentData;`).
-2. **Ensure Section Components Exist**: Inspect `BASE/page/components/[[PAGE_NAME]]/` vs `AI/Desing/`; create any missing sections via [component](./javascript-gen-next-mui-material-component.md) first.
+2. **Ensure Section Components Exist**: Inspect `BASE/page/components/[[PAGE_NAME]]/` vs `Design/`; create any missing sections via [component](./javascript-gen-next-mui-material-component.md) first.
 3. **Implement `BASE/page/[[PAGE_NAME]]/index.js`**:
    - Import `useLanguage` (`@core/global/i18n/LanguageContext`), `useThemeMode` (`@core/theme`), and page section components (`@page/components/[[page]]/[[part]]`).
    - Set `data-testid="[[page]]-page-root"` and `data-theme-mode={mode}` on root `<Box component="main">`, expose locale switcher buttons (`data-testid="locale-switch-${loc}"`), implement business handlers, and pass `copy`, `themeMode`, `onToggleTheme` down.

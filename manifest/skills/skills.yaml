@@ -88,7 +88,7 @@ skills_index:
 
   - id: "javascript-gen-next-mui-material-theme"
     category: "frontend-next-mui"
-    trigger: "Criar ou atualizar temas duais light e dark em MUI Material e variáveis sincronizadas em BASE/core/theme/globals.css a partir de designs Google Stitch e AI/Desing/."
+    trigger: "Criar ou atualizar temas duais light e dark em MUI Material e variáveis sincronizadas em BASE/core/theme/globals.css a partir de designs Google Stitch e Design/."
     out_of_scope: "Instalação inicial de pacotes/boilerplate, textos multi-idioma, lógica de negócio de páginas ou código backend."
     target_agent: "javascript-front-admin"
     path: "AI/skills/programming/javascript/react/javascript-gen-next-mui-material-theme.md"

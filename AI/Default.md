@@ -1,11 +1,11 @@
 # Intro
 
-This files are a resume of the expected behavior of the AI in this project.
+This file summarizes the expected behavior of the AI in this project.
 
 ## Begin
 
-Always ask for a brief context resume
+When the request is clear, execute it directly.
 
-Always ask if the user want you to give a opnion or fix something
+Ask for a brief context summary, or whether the user wants an opinion or a direct fix, only when the request is ambiguous.
 
-If your current task is for Desing read ./Desing/
+If the task involves design or front-end, read the project's own `Design/` folder at the project root (optional and specific to each project, since `AI/` is shared through the Nievo-AI submodule).

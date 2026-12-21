@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-21 - [FIX] - Fix broken references and reduce session startup cost in base AI workstyle files
+
+Detalhes:
+
+- Replace the non-existent and misspelled AI/Desing/ folder with an optional project-owned Design/ folder at the consumer project root (AI/ is shared through the submodule symlink) across AI/Rules.md, AI/Default.md, all 8 multi-AI directive files, AI/agents/javascript-front-admin.md, AI/agents/nievo-orchestrator.md, the 6 javascript-gen-next-mui-material-* skills, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md - pedrovotf - 2026-12-21 - #37 - PENDING
+- Rewrite AI/Start-here.md to load only AI/Default.md, AI/Rules.md, and the manifest/ routing files on every session, reading README.md, changelog.md, and makefile on demand (fixes the "musk" typo and the reference to a makefile that does not exist in Nievo-AI) - pedrovotf - 2026-12-21 - #37 - PENDING
+- Remove the non-existent AI/skills/nosql reference from AI/Rules.md - pedrovotf - 2026-12-21 - #37 - PENDING
+- Update AI/Default.md and the checklist of all 8 multi-AI directive files and README.md templates so the AI executes clear requests directly and asks for context or opinion vs. implementation only when the request is ambiguous, and document the lean session start and Design/ folder in README.md - pedrovotf - 2026-12-21 - #37 - PENDING
+
 2026-12-20 - [REFACTOR] - Restructure project for multi-AI compatibility (Anthropic Claude, OpenAI, DeepSeek) and standardize template placeholders
 
 Detalhes:

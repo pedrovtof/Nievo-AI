@@ -16,7 +16,7 @@ description: Reusable, parameterized UI templates (carousels, navbars, footers, 
 
 ## Execution Protocol
 
-1. **Inspect** `BASE/core/templates/`, `AI/Desing/`, and Stitch specs to map variants, breakpoints, and interactions.
+1. **Inspect** `BASE/core/templates/`, `Design/`, and Stitch specs to map variants, breakpoints, and interactions.
 2. **Implement `BASE/core/templates/[[TEMPLATE_NAME]].js`**:
    ```javascript
    /**
