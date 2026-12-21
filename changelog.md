@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-21 - [NEW] - Add dotnet-gen-context skill for per-project multi-DBMS context inheritance
+
+Detalhes:
+
+- Add AI/skills/programming/dotnet/dotnet-gen-context.md defining per-.csproj database context ownership with two-tier DBMS inheritance (abstract mother context per DBMS such as Postgres, Redis, and ClickHouse under Data/Context/Base/[[Dbms]]ContextBase.cs with DotNetEnv.Env-backed tuning values and default fallbacks + concrete instance/database contexts at [[PROJECT_NAME]].Application/Data/Context/Instances/[[dbms]]/[[instance_name]]/[[database_name]].cs), DI lifetimes, and env-example.txt sync - pedrovotf - 2026-12-21 - #35 - PENDING
+- Register hub symlink .agents/skills/dotnet-gen-context/SKILL.md pointing to ../../../AI/skills/programming/dotnet/dotnet-gen-context.md - pedrovotf - 2026-12-21 - #35 - PENDING
+- Integrate dotnet-gen-context across AI/skills/programming/dotnet/dotnet-gen-entity.md, AI/agents/dotnet-admin.md, manifest/skills/skills.yaml, manifest/agents/agents.yaml, and README.md (updating canonical skill count from 28 to 29) - pedrovotf - 2026-12-21 - #35 - PENDING
+
 2026-12-21 - [FIX] - Decouple .NET services from Controller/ControllerBase inheritance
 
 Detalhes:
