@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-21 - [FIX] - Decouple .NET services from Controller/ControllerBase inheritance
+
+Detalhes:
+
+- Remove Controller inheritance from Service stubs in AI/skills/programming/dotnet/dotnet-gen-controller.md (public class [[Context]]Service : I[[Context]]Service), explicitly forbid Controller/ControllerBase inheritance in Services, and standardize Web API Controllers on ControllerBase - pedrovotf - 2026-12-21 - #34 - PENDING
+- Update AI/skills/programming/dotnet/dotnet-gen-service.md to enforce decoupled Services without Controller/ControllerBase inheritance and replace ControllerBase helper calls (Ok, BadRequest, StatusCode) with concrete ObjectResult instances (OkObjectResult, BadRequestObjectResult, ObjectResult with StatusCode) - pedrovotf - 2026-12-21 - #34 - PENDING
+- Synchronize decoupled .NET Service and ControllerBase invariants across AI/agents/dotnet-admin.md, manifest/skills/skills.yaml, manifest/agents/agents.yaml, and README.md - pedrovotf - 2026-12-21 - #34 - PENDING
+
 2026-12-21 - [FIX] - Fix broken references and reduce session startup cost in base AI workstyle files
 
 Detalhes:
