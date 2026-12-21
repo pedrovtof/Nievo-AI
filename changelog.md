@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-21 - [NEW] - Add dotnet-gen-startup skill for standardized .NET Web API Program.cs and Startup.cs configuration
+
+Detalhes:
+
+- Add AI/skills/programming/dotnet/dotnet-gen-startup.md defining the standardized .NET Web API bootstrap pattern for Program.cs and Startup.cs using [[PLACEHOLDER]] tokens (DotNetEnv loading, FluentValidation CascadeMode.Stop, CORS, standardized ModelState/JWT/GlobalException pipeline order, Swagger with XML docs and Bearer JWT auth, and structured single-lifetime DI registration) - pedrovotf - 2026-12-21 - #36 - PENDING
+- Register hub symlink .agents/skills/dotnet-gen-startup/SKILL.md pointing to ../../../AI/skills/programming/dotnet/dotnet-gen-startup.md - pedrovotf - 2026-12-21 - #36 - PENDING
+- Integrate dotnet-gen-startup across AI/agents/dotnet-admin.md, manifest/skills/skills.yaml, manifest/agents/agents.yaml, and README.md (updating canonical skill count from 29 to 30) - pedrovotf - 2026-12-21 - #36 - PENDING
+
 2026-12-21 - [FIX] - Refactor Redis context pattern in dotnet-gen-context to use Keyed Singleton IConnectionMultiplexer
 
 Detalhes:

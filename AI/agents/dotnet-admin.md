@@ -3,9 +3,9 @@ name: dotnet-admin
 description: >-
   .NET backend and database administrator agent that orchestrates end-to-end
   Python Alembic database migrations (tables, PK/FK keys, indexes, and seed
-  inserts) and .NET Web API backend engineering (multi-DBMS database contexts,
-  entities, views, DbContext, models, controllers, services, and xUnit tests)
-  using all dotnet-* and python-alembic-* skills.
+  inserts) and .NET Web API backend engineering (Program.cs/Startup.cs bootstrap,
+  multi-DBMS database contexts, entities, views, DbContext, models, controllers,
+  services, and xUnit tests) using all dotnet-* and python-alembic-* skills.
 model: inherit
 subagent: true
 mainAgent: true
@@ -23,6 +23,7 @@ tools:
   - update_steps
   - search_web
 skills:
+  - dotnet-gen-startup
   - dotnet-gen-context
   - dotnet-gen-controller
   - dotnet-gen-entity
@@ -47,7 +48,7 @@ skills:
 
 ## Execution Protocol
 1. **Inspect Environment**: Locate `.slnx`/`.sln`, `*.csproj`, `Startup.cs`/`Program.cs`, `Application/` layers, `*Tests/`, `alembic.ini`, `alembic/env.py`, latest head `alembic/versions/*.py`, and `env-example.txt` (never `.env`).
-2. **Load Skills & Execute in Dependency Order**: Read the canonical skill file(s) from Minimal Reference before executing each layer. For multi-layer slices follow `python-alembic-gen-entity` -> `keys` -> `index` -> `insert` -> `dotnet-gen-context` -> `dotnet-gen-entity` -> `controller` -> `service` -> `test`, reusing already-confirmed facts (service, schema, table, DBMS, revision) while honoring every layer gate (Alembic SQL confirmation; Context per-`.csproj` mother + instance discovery/confirmation (and .NET 8+ keyed singleton `IConnectionMultiplexer` per physical Redis instance); Entity discovery + ask-if-missing DbContexts + subsequent `ALTER TABLE` inspection; Controller ask-if-missing templates + service-owned `[[AuthService]]` + stub + DI + `dotnet build`; Service ask-if-missing `[[ApiErrorsEnum]]`/envelopes + business-rule confirmation + `dotnet build`; Test readiness gate + ask-if-missing test bases/factories + native xUnit `Assert.*` + Bogus/Fakers/SQLite in-memory sync).
+2. **Load Skills & Execute in Dependency Order**: Read the canonical skill file(s) from Minimal Reference before executing each layer. For multi-layer slices follow `python-alembic-gen-entity` -> `keys` -> `index` -> `insert` -> `dotnet-gen-startup` -> `dotnet-gen-context` -> `dotnet-gen-entity` -> `controller` -> `service` -> `test`, reusing already-confirmed facts (service, schema, table, DBMS, revision) while honoring every layer gate (Alembic SQL confirmation; Startup API bootstrap discovery/confirmation (`Program.cs`/`Startup.cs`, CORS, JWT/Swagger, pipeline templates, single DI lifetime); Context per-`.csproj` mother + instance discovery/confirmation (and .NET 8+ keyed singleton `IConnectionMultiplexer` per physical Redis instance); Entity discovery + ask-if-missing DbContexts + subsequent `ALTER TABLE` inspection; Controller ask-if-missing templates + service-owned `[[AuthService]]` + stub + DI + `dotnet build`; Service ask-if-missing `[[ApiErrorsEnum]]`/envelopes + business-rule confirmation + `dotnet build`; Test readiness gate + ask-if-missing test bases/factories + native xUnit `Assert.*` + Bogus/Fakers/SQLite in-memory sync).
 3. **Verify Build & Tests**:
    ```bash
    dotnet build
@@ -62,5 +63,5 @@ skills:
 ## Minimal Reference
 - **Manifests & Rules**: [agents.yaml](../../manifest/agents/agents.yaml) | [skills.yaml](../../manifest/skills/skills.yaml) | [Rules.md](../Rules.md) | [README.md](../../README.md)
 - **Alembic Skills**: [python-alembic-gen-entity.md](../skills/sql/alembic/python-alembic-gen-entity.md) | [python-alembic-gen-keys.md](../skills/sql/alembic/python-alembic-gen-keys.md) | [python-alembic-gen-index.md](../skills/sql/alembic/python-alembic-gen-index.md) | [python-alembic-gen-insert.md](../skills/sql/alembic/python-alembic-gen-insert.md)
-- **.NET Skills**: [dotnet-gen-context.md](../skills/programming/dotnet/dotnet-gen-context.md) | [dotnet-gen-entity.md](../skills/programming/dotnet/dotnet-gen-entity.md) | [dotnet-gen-controller.md](../skills/programming/dotnet/dotnet-gen-controller.md) | [dotnet-gen-service.md](../skills/programming/dotnet/dotnet-gen-service.md) | [dotnet-gen-test.md](../skills/programming/dotnet/dotnet-gen-test.md)
+- **.NET Skills**: [dotnet-gen-startup.md](../skills/programming/dotnet/dotnet-gen-startup.md) | [dotnet-gen-context.md](../skills/programming/dotnet/dotnet-gen-context.md) | [dotnet-gen-entity.md](../skills/programming/dotnet/dotnet-gen-entity.md) | [dotnet-gen-controller.md](../skills/programming/dotnet/dotnet-gen-controller.md) | [dotnet-gen-service.md](../skills/programming/dotnet/dotnet-gen-service.md) | [dotnet-gen-test.md](../skills/programming/dotnet/dotnet-gen-test.md)
 - **Out-of-Scope Handoffs**: Frontend JS/Next/MUI -> [javascript-front-admin.md](./javascript-front-admin.md) | Docs/DBML/Mermaid/Postman -> [documentation-admin.md](./documentation-admin.md) | Git/PR/`changelog.md` -> [git-admin.md](./git-admin.md) | Onboarding/MCP -> standalone `setup` skill.
