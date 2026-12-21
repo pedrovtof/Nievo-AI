@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Interactive project-scoped NIEVO onboarding for Linux and Windows: .gitignore guard, mcp_secrets_example.txt -> mcp_secrets.env, .agents/plugins/nievo/ (Docker MCP Gateway + stitch) and local MCP links (.mcp.json, .cursor/mcp.json), docker-mcp CLI, Nievo-AI submodule on develop, all 8 multi-AI directive files, and all relative hub-and-spoke symlinks."
+description: "Interactive project-scoped NIEVO onboarding for Linux and Windows: .gitignore guard, mcp_secrets_example.txt -> mcp_secrets.env, .agents/plugins/nievo/ (Docker MCP Gateway + stitch) and local MCP links (.mcp.json, .cursor/mcp.json), docker-mcp CLI, Nievo-AI submodule on develop, all 8 multi-AI directive files generated from a single template, and all relative hub-and-spoke symlinks."
 ---
 
 # NIEVO Project & Multi-AI MCP Setup (`setup`)
@@ -71,7 +71,7 @@ Release source: `https://github.com/docker/mcp-gateway/releases/download/v0.44.3
      git -C Nievo-AI checkout develop || git -C Nievo-AI checkout -b develop origin/develop
      git -C Nievo-AI pull --ff-only origin develop
      ```
-2. **All 8 Multi-AI Directive Files (Mandatory — Always Configure All 8)**: Create each missing file from the canonical templates in [README.md](../../../README.md) (Section 2), or non-destructively ensure core `AI/Start-here.md`, `AI/Default.md`, and `AI/Rules.md` directives are present without removing existing custom project rules:
+2. **All 8 Multi-AI Directive Files via Single-Template Generator (Mandatory — Always Configure All 8)**: If any existing directive file already contains custom project-specific rules without `<!-- CUSTOM_PROJECT_RULES -->`, place those custom rules below a `<!-- CUSTOM_PROJECT_RULES -->` marker at the bottom of that file first, then generate/synchronize all 8 files from [templates/directive.template.md](./templates/directive.template.md) via [scripts/generate_directives.py](./scripts/generate_directives.py) (`python3 Nievo-AI/AI/skills/setup/scripts/generate_directives.py` in consumer projects, or `python3 AI/skills/setup/scripts/generate_directives.py` in `Nievo-AI` itself; auto-detects `consumer` vs. `self` manifest paths and preserves everything below `<!-- CUSTOM_PROJECT_RULES -->`):
    - `GEMINI.md` (Gemini / Antigravity: `@[AI/Start-here.md](AI/Start-here.md)`, `@[AI/Default.md](AI/Default.md)`, `@[AI/Rules.md](AI/Rules.md)`)
    - `CLAUDE.md` (Anthropic Claude Code: `@AI/Start-here.md`, `@AI/Default.md`, `@AI/Rules.md`)
    - `AGENTS.md` (Universal standard: OpenAI Codex CLI, DeepSeek via OpenCode/Cline/Roo Code, Cursor, Copilot, Windsurf, Gemini)
@@ -118,7 +118,7 @@ Release source: `https://github.com/docker/mcp-gateway/releases/download/v0.44.3
 ### Phase 6 (Task 4): Verification & Handoff
 1. Verify `git check-ignore -v mcp_secrets.env .agents/plugins/[[plugin-name]]/mcp_config.json .mcp.json .cursor/mcp.json`.
 2. Validate JSON syntax of `plugin.json`, `mcp_config.example.json`, `mcp_config.json`, and verify `.mcp.json` / `.cursor/mcp.json` resolve to `mcp_config.json` (`python3 -m json.tool` or `ConvertFrom-Json`).
-3. Verify zero broken symlinks across the entire workspace (`find . -path ./.git -prune -o -type l ! -exec test -e {} \; -print` / PowerShell `Get-ChildItem`) and verify sample multi-AI resolution (`.claude/skills/setup/SKILL.md`, `.codex/skills/git-branch/SKILL.md`, `.opencode/agents/git-admin.md`) plus presence of all 8 directive files (`GEMINI.md`, `CLAUDE.md`, `AGENTS.md`, `DEEPSEEK.md`, `.github/copilot-instructions.md`, `.cursor/rules/nievo-rules.mdc`, `.windsurf/rules/nievo-rules.md`, `.clinerules/nievo-rules.md`).
+3. Verify zero broken symlinks across the entire workspace (`find . -path ./.git -prune -o -type l ! -exec test -e {} \; -print` / PowerShell `Get-ChildItem`), verify sample multi-AI resolution (`.claude/skills/setup/SKILL.md`, `.codex/skills/git-branch/SKILL.md`, `.opencode/agents/git-admin.md`), and run `python3 Nievo-AI/AI/skills/setup/scripts/generate_directives.py --check` (or `python3 AI/skills/setup/scripts/generate_directives.py --check` in `Nievo-AI`) to confirm zero drift across all 8 directive files (`GEMINI.md`, `CLAUDE.md`, `AGENTS.md`, `DEEPSEEK.md`, `.github/copilot-instructions.md`, `.cursor/rules/nievo-rules.mdc`, `.windsurf/rules/nievo-rules.md`, `.clinerules/nievo-rules.md`).
 4. Host project: verify `git config -f .gitmodules --get submodule.Nievo-AI.branch` == `develop` and `git -C Nievo-AI branch --show-current` == `develop`.
 5. If Docker is running, validate `docker mcp gateway run --catalog https://desktop.docker.com/mcp/catalog/v3/catalog.yaml --servers [[servers]] --secrets "$PWD/mcp_secrets.env" --dry-run`.
 6. Instruct the developer to fill tokens manually in `mcp_secrets.env` and `X-Goog-Api-Key` in `mcp_config.json`, then reload their AI IDE/CLI (`Antigravity`, `Claude Code`, `Codex`, `Cursor`, `Windsurf`, `Copilot`, `OpenCode`, `Cline`, `Roo Code`).

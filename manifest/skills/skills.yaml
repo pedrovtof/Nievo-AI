@@ -9,7 +9,7 @@ skills_index:
   # ============================================================================
   - id: "setup"
     category: "setup"
-    trigger: "Inicializar ou reconfigurar o ecossistema NIEVO multi-IA em um projeto (moldes MCP por projeto em .agents/plugins/nievo/, links locais .mcp.json e .cursor/mcp.json, mcp_secrets_example.txt -> mcp_secrets.env, .gitignore guard, plugin CLI docker-mcp, submódulo Nievo-AI na branch develop, todos os 8 arquivos de diretrizes multi-IA [GEMINI.md, CLAUDE.md, AGENTS.md, DEEPSEEK.md, .github/copilot-instructions.md, .cursor/rules/nievo-rules.mdc, .windsurf/rules/nievo-rules.md, .clinerules/nievo-rules.md] e todos os 15 links simbólicos virtuais hub-and-spoke via .agents/)."
+    trigger: "Inicializar ou reconfigurar o ecossistema NIEVO multi-IA em um projeto (moldes MCP por projeto em .agents/plugins/nievo/, links locais .mcp.json e .cursor/mcp.json, mcp_secrets_example.txt -> mcp_secrets.env, .gitignore guard, plugin CLI docker-mcp, submódulo Nievo-AI na branch develop, geração/verificação sem drift de todos os 8 arquivos de diretrizes multi-IA a partir de template único via generate_directives.py [GEMINI.md, CLAUDE.md, AGENTS.md, DEEPSEEK.md, .github/copilot-instructions.md, .cursor/rules/nievo-rules.mdc, .windsurf/rules/nievo-rules.md, .clinerules/nievo-rules.md] e todos os 15 links simbólicos virtuais hub-and-spoke via .agents/)."
     out_of_scope: "Implementação de código de aplicação (.NET/JS), migrations de banco de dados, documentação arquitetural/diagramas ou entregas Git (commits/PRs)."
     target_agent: "main-agent (execução direta)"
     path: "AI/skills/setup/setup.md"

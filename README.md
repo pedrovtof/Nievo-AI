@@ -74,6 +74,46 @@ NIEVO-AI follows a **Single Source of Truth** architecture: all core rules live 
 | **Windsurf** | [.windsurf/rules/nievo-rules.md](.windsurf/rules/nievo-rules.md) | YAML frontmatter (`trigger: always_on`) pointing to `AI/...`, `.windsurf/skills/`, `.agents/` |
 | **Cline / DeepSeek IDE** | [.clinerules/nievo-rules.md](.clinerules/nievo-rules.md) | Pure Markdown (no frontmatter) pointing to `AI/...`, `.cline/skills/`, `.agents/` |
 
+### Single-Template Directive Generator (Zero Drift Across All 8 Files)
+
+All 8 directive files are generated from a single canonical template ([AI/skills/setup/templates/directive.template.md](AI/skills/setup/templates/directive.template.md)) by [AI/skills/setup/scripts/generate_directives.py](AI/skills/setup/scripts/generate_directives.py) (standard-library Python 3, cross-platform):
+
+- **Auto Mode (`--mode auto`, default)**: Detects `Nievo-AI/` at `--root` to emit `Nievo-AI/manifest/...` links in consumer projects or `manifest/...` inside `Nievo-AI` itself.
+- **Drift Check (`--check`)**: Exits `0` when all 8 files match the canonical template and `1` if any file is missing or drifted.
+- **Custom Project Rules Preservation**: Any project-specific rules placed below `<!-- CUSTOM_PROJECT_RULES -->` at the bottom of a directive file are preserved across regenerations and `--check` validations.
+
+```bash
+# Consumer project root (generates or updates all 8 directive files)
+python3 Nievo-AI/AI/skills/setup/scripts/generate_directives.py
+
+# Verify zero drift across all 8 directive files (consumer project or Nievo-AI itself)
+python3 Nievo-AI/AI/skills/setup/scripts/generate_directives.py --check
+```
+
+```mermaid
+classDiagram
+    direction LR
+    class DirectiveTarget {
+        <<value_object>>
+        +String relative_path
+        +String title
+        +String intro
+        +String base_heading
+        +String include_style
+        +String rel_prefix
+        +String lookup_dirs
+        +String frontmatter
+    }
+    class generate_directives {
+        <<service>>
+        +resolve_mode(root: Path, mode: String) String
+        +render_directive(template_text: String, target: DirectiveTarget, resolved_mode: String) String
+        +merge_with_custom_tail(rendered_base: String, existing_text: String) String
+        +sync_directives(root: Path, mode: String, check_only: Boolean, template_path: Path) List~String~
+    }
+    generate_directives "1" --> "8" DirectiveTarget : renders from directive.template.md
+```
+
 ### Canonical Templates (Root Directives)
 
 #### `GEMINI.md` (Gemini / Antigravity)
@@ -367,10 +407,8 @@ To verify that all symbolic links and multi-AI directives are correctly configur
   test -e .codex/skills/git-branch/SKILL.md && \
   test -e .opencode/agents/git-admin.md && echo "Multi-AI resolution OK"
 
-  # Check all 8 multi-AI directive files exist
-  ls -la GEMINI.md CLAUDE.md AGENTS.md DEEPSEEK.md \
-    .github/copilot-instructions.md .cursor/rules/nievo-rules.mdc \
-    .windsurf/rules/nievo-rules.md .clinerules/nievo-rules.md
+  # Check all 8 multi-AI directive files exist and have zero drift from the canonical template
+  python3 Nievo-AI/AI/skills/setup/scripts/generate_directives.py --check
   ```
 
 - **Windows (PowerShell)**:
