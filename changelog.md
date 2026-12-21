@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-21 - [FIX] - Refactor Redis context pattern in dotnet-gen-context to use Keyed Singleton IConnectionMultiplexer
+
+Detalhes:
+
+- Refactor Redis pattern in AI/skills/programming/dotnet/dotnet-gen-context.md (.NET 8+, StackExchange.Redis) to register one Keyed Singleton IConnectionMultiplexer per physical Redis instance via RedisContextBase.CreateMultiplexer(...) and inject it via [FromKeyedServices(InstanceKey)] across all logical database contexts sharing that instance, eliminating CA2214 and synchronous network I/O in constructors, preventing socket exhaustion, delegating Dispose() to DI, and enabling xUnit/NSubstitute mocking - pedrovotf - 2026-12-21 - #35 - PENDING
+- Synchronize the .NET 8+ keyed singleton IConnectionMultiplexer Redis instance pattern across AI/agents/dotnet-admin.md, manifest/skills/skills.yaml, manifest/agents/agents.yaml, and README.md - pedrovotf - 2026-12-21 - #35 - PENDING
+
 2026-12-21 - [NEW] - Add dotnet-gen-context skill for per-project multi-DBMS context inheritance
 
 Detalhes:

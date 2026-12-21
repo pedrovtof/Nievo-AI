@@ -50,7 +50,7 @@ skills_index:
   # ============================================================================
   - id: "dotnet-gen-context"
     category: "backend-dotnet"
-    trigger: "Gerar contextos de banco de dados .NET por .csproj com herança em dois níveis por DBMS (classe mãe abstrata por DBMS como Postgres, Redis e ClickHouse + classe concreta por instância/banco em [[PROJECT_NAME]].Application/Data/Context/Instances/[[dbms]]/[[instance_name]]/[[database_name]].cs), registro de DI e documentação em env-example.txt."
+    trigger: "Gerar contextos de banco de dados .NET por .csproj com herança em dois níveis por DBMS (classe mãe abstrata por DBMS como Postgres, Redis com IConnectionMultiplexer Keyed Singleton por instância física em .NET 8+ e ClickHouse + classe concreta por instância/banco em [[PROJECT_NAME]].Application/Data/Context/Instances/[[dbms]]/[[instance_name]]/[[database_name]].cs), registro de DI e documentação em env-example.txt."
     out_of_scope: "Migrations SQL/Alembic, geração de Entities/Views/Models, controllers HTTP, lógica de negócio em Services, testes xUnit ou leitura de arquivos .env."
     target_agent: "dotnet-admin"
     path: "AI/skills/programming/dotnet/dotnet-gen-context.md"
