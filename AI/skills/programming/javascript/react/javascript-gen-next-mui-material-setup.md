@@ -15,7 +15,7 @@ description: "Interactive setup for Next.js + MUI Material (JavaScript): package
 
 ## Execution Protocol
 
-1. **Inspect & Confirm Preferences**: Inspect `package.json`, `next.config.*`, `jsconfig.json`, `AI/Desing/`. Ask if unclear: `BASE` dir (`src` default or `.`), package manager (`npm`/`yarn`/`pnpm`), router mode (`pages/` default or `app/`), supported & default languages (`pt-br` + `en-us`), and confirm Next.js + MUI (JS) stack (`javascript-front-admin` interop).
+1. **Inspect & Confirm Preferences**: Inspect `package.json`, `next.config.*`, `jsconfig.json`, `Design/`. Ask if unclear: `BASE` dir (`src` default or `.`), package manager (`npm`/`yarn`/`pnpm`), router mode (`pages/` default or `app/`), supported & default languages (`pt-br` + `en-us`), and confirm Next.js + MUI (JS) stack (`javascript-front-admin` interop).
 2. **Install Dependencies & Scripts**:
    - Prod: `next react react-dom @mui/material @mui/icons-material @emotion/react @emotion/styled @mui/material-nextjs`
    - Dev: `jest jest-environment-jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event`

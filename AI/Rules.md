@@ -5,7 +5,7 @@
 - You must update the Documentation with all the changes (use AI/skills/documentation/documentation.md as orchestrator)
 - You must update the README.md with the changes
 - You must do all the COMMITS with valid comments
-- You must use AI/Desing as base desing whenever you need to change something in Code/Front-end
+- You must use the project's `Design/` folder (at the project root, when it exists) as the base design whenever you need to change something in Code/Front-end
 - You must create all the UNIT and INTEGRATION-TEST for each of backend changes
 - You must create all the necessary test in frontend changes
 - You must create a mermaid MD diagram for each class you identified in backend code (use AI/skills/documentation/mermaid/class-diagram.md)
@@ -16,7 +16,7 @@
 - You must create a mermaid MD diagram for each complex decision flow or policy gate identified (use AI/skills/documentation/mermaid/decision-flow-diagram.md)
 - You (and every skill and custom agent in this project) are NEVER allowed to read standard project `.env` files (`.env`, `.env.local`, `.env.development`, `.env.staging`, `.env.production`, `.env.*`, `mcp_secrets.env`); you may read only template/example files (`.env-example`, `.env.example`, `env-example.txt`, `mcp_secrets_example.txt`).
 - If the user ask for some implementation, you must read the respective skills of the languague (AI/skills/programming)
-- If the user ask for some implementation in the database, you must read the respective skills of the languague (AI/skills/nosql AI/skills/sql)
+- If the user ask for some implementation in the database, you must read the respective skills of the language (AI/skills/sql)
 - If not exists, you must create for each function/method/class a comment, use the project patterns of the current context languague in the files (AI/skills/programming) when exists, otherwise just use the default patterns.
 - You must take a look on the Documentation whenever is needeed to
 - When you will performan a git commit, push or branch, always read AI/skills/git

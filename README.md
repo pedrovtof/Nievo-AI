@@ -54,6 +54,11 @@ git -C Nievo-AI checkout develop && git -C Nievo-AI pull --ff-only origin develo
 
 NIEVO-AI follows a **Single Source of Truth** architecture: all core rules live canonically in `AI/Start-here.md`, `AI/Default.md`, `AI/Rules.md`, `AI/skills/`, `AI/agents/`, and `manifest/`. Every provider-specific directive file is a concise derivative pointing to the same canonical source.
 
+> [!NOTE]
+> **Lean session start**: `AI/Start-here.md` loads only `AI/Default.md`, `AI/Rules.md`, and the `manifest/` routing files on every session. `README.md`, `changelog.md`, and `makefile` are read on demand, which avoids spending tokens on large reference files before any work starts.
+>
+> **Project design folder**: front-end design references live in a `Design/` folder at the root of each consumer project (optional). It is not inside `AI/`, because `AI/` is shared by every project through the Nievo-AI submodule symlink.
+
 > [!IMPORTANT]
 > **Regra Obrigatória Multi-IA (Sempre Configurar Todos os 8 Arquivos)**:
 > Em todo projeto consumidor (e na skill `setup`), **TODOS os 8 arquivos de diretrizes abaixo DEVEM ser configurados em conjunto**, mesmo que o desenvolvedor utilize apenas uma IA no momento. Isso garante portabilidade imediata entre equipes que usam **Gemini / Antigravity**, **Anthropic Claude Code**, **OpenAI Codex CLI**, **DeepSeek (CLI / OpenCode / Roo Code / Cline)**, **GitHub Copilot**, **Cursor** e **Windsurf** — sempre preservando regras customizadas pré-existentes do projeto.
@@ -68,6 +73,46 @@ NIEVO-AI follows a **Single Source of Truth** architecture: all core rules live 
 | **Cursor** | [.cursor/rules/nievo-rules.mdc](.cursor/rules/nievo-rules.mdc) | YAML frontmatter (`description:` + `alwaysApply: true`) pointing to `AI/...`, `.cursor/skills/`, `.cursor/agents/`, `.agents/` |
 | **Windsurf** | [.windsurf/rules/nievo-rules.md](.windsurf/rules/nievo-rules.md) | YAML frontmatter (`trigger: always_on`) pointing to `AI/...`, `.windsurf/skills/`, `.agents/` |
 | **Cline / DeepSeek IDE** | [.clinerules/nievo-rules.md](.clinerules/nievo-rules.md) | Pure Markdown (no frontmatter) pointing to `AI/...`, `.cline/skills/`, `.agents/` |
+
+### Single-Template Directive Generator (Zero Drift Across All 8 Files)
+
+All 8 directive files are generated from a single canonical template ([AI/skills/setup/templates/directive.template.md](AI/skills/setup/templates/directive.template.md)) by [AI/skills/setup/scripts/generate_directives.py](AI/skills/setup/scripts/generate_directives.py) (standard-library Python 3, cross-platform):
+
+- **Auto Mode (`--mode auto`, default)**: Detects `Nievo-AI/` at `--root` to emit `Nievo-AI/manifest/...` links in consumer projects or `manifest/...` inside `Nievo-AI` itself.
+- **Drift Check (`--check`)**: Exits `0` when all 8 files match the canonical template and `1` if any file is missing or drifted.
+- **Custom Project Rules Preservation**: Any project-specific rules placed below `<!-- CUSTOM_PROJECT_RULES -->` at the bottom of a directive file are preserved across regenerations and `--check` validations.
+
+```bash
+# Consumer project root (generates or updates all 8 directive files)
+python3 Nievo-AI/AI/skills/setup/scripts/generate_directives.py
+
+# Verify zero drift across all 8 directive files (consumer project or Nievo-AI itself)
+python3 Nievo-AI/AI/skills/setup/scripts/generate_directives.py --check
+```
+
+```mermaid
+classDiagram
+    direction LR
+    class DirectiveTarget {
+        <<value_object>>
+        +String relative_path
+        +String title
+        +String intro
+        +String base_heading
+        +String include_style
+        +String rel_prefix
+        +String lookup_dirs
+        +String frontmatter
+    }
+    class generate_directives {
+        <<service>>
+        +resolve_mode(root: Path, mode: String) String
+        +render_directive(template_text: String, target: DirectiveTarget, resolved_mode: String) String
+        +merge_with_custom_tail(rendered_base: String, existing_text: String) String
+        +sync_directives(root: Path, mode: String, check_only: Boolean, template_path: Path) List~String~
+    }
+    generate_directives "1" --> "8" DirectiveTarget : renders from directive.template.md
+```
 
 ### Canonical Templates (Root Directives)
 
@@ -92,9 +137,8 @@ Em toda inicialização e execução neste projeto, o agente DEVE seguir e consi
 Toda vez que interagir no projeto:
 
 1. Respeitar o fluxo de [AI/Default.md](AI/Default.md):
-   - Solicitar um breve resumo de contexto, se necessário.
-   - Perguntar se o usuário deseja uma opinião/sugestão ou uma implementação/correção direta.
-   - Se a tarefa envolver design/front-end, consultar `AI/Desing/`.
+   - Executar direto quando o pedido for claro; pedir contexto ou perguntar se o usuário quer opinião ou implementação somente quando o pedido for ambíguo.
+   - Se a tarefa envolver design/front-end, consultar `Design/` na raiz do projeto (pasta própria de cada projeto, opcional).
 2. Cumprir integralmente todas as exigências de [AI/Rules.md](AI/Rules.md) (Changelog, README, Documentação, Testes, Diagramas Mermaid/dbdiagram, sincronização Postman MCP somente-criação restrita exclusivamente à environment `LOCAL`, políticas de commit/branch e proibição absoluta de leitura de `.env` / `.env.*` / `mcp_secrets.env`).
 3. Para procedimentos especializados (git, documentação, banco de dados, linguagens, setup), consultar as skills e agents correspondentes em `AI/skills/`, `AI/agents/`, `.agents/`, `.gemini/` e nos manifestos `Nievo-AI/manifest/agents/agents.yaml` e `Nievo-AI/manifest/skills/skills.yaml`.
 ```
@@ -117,7 +161,7 @@ Em toda inicialização e execução neste projeto, o agente DEVE seguir e consi
 
 Toda vez que interagir no projeto:
 
-1. Respeitar o fluxo de [AI/Default.md](AI/Default.md) (contexto, opinião vs. implementação, `AI/Desing/` para front-end).
+1. Respeitar o fluxo de [AI/Default.md](AI/Default.md) (perguntar só quando o pedido for ambíguo; `Design/` do projeto para front-end).
 2. Cumprir integralmente [AI/Rules.md](AI/Rules.md) (Changelog, README, Documentação, Testes, Diagramas Mermaid/dbdiagram, Postman MCP somente-criação restrito à environment `LOCAL`, políticas Git e proibição absoluta de leitura de `.env` / `.env.*` / `mcp_secrets.env`).
 3. Consultar skills e agents em `AI/skills/`, `AI/agents/`, `.claude/skills/`, `.claude/agents/`, `.agents/` e nos manifestos `Nievo-AI/manifest/`.
 ```
@@ -363,10 +407,8 @@ To verify that all symbolic links and multi-AI directives are correctly configur
   test -e .codex/skills/git-branch/SKILL.md && \
   test -e .opencode/agents/git-admin.md && echo "Multi-AI resolution OK"
 
-  # Check all 8 multi-AI directive files exist
-  ls -la GEMINI.md CLAUDE.md AGENTS.md DEEPSEEK.md \
-    .github/copilot-instructions.md .cursor/rules/nievo-rules.mdc \
-    .windsurf/rules/nievo-rules.md .clinerules/nievo-rules.md
+  # Check all 8 multi-AI directive files exist and have zero drift from the canonical template
+  python3 Nievo-AI/AI/skills/setup/scripts/generate_directives.py --check
   ```
 
 - **Windows (PowerShell)**:
@@ -632,7 +674,7 @@ Canonical JavaScript frontend skills for **Next.js + Material UI (MUI)** live un
 | Skill | Source | Symlink | Purpose |
 | :--- | :--- | :--- | :--- |
 | **`javascript-gen-next-mui-material-setup`** | [javascript-gen-next-mui-material-setup.md](AI/skills/programming/javascript/react/javascript-gen-next-mui-material-setup.md) | `.agents/skills/javascript-gen-next-mui-material-setup/SKILL.md` | Initializes and maintains Next.js + MUI projects, deletes framework starter boilerplate, installs dependencies, scaffolds `BASE/` structure, and configures global `LanguageProvider` + `ThemeModeProvider` state. |
-| **`javascript-gen-next-mui-material-theme`** | [javascript-gen-next-mui-material-theme.md](AI/skills/programming/javascript/react/javascript-gen-next-mui-material-theme.md) | `.agents/skills/javascript-gen-next-mui-material-theme/SKILL.md` | Builds dual `light` and `dark` MUI themes and synchronized `globals.css` variables from Google Stitch designs and `AI/Desing/`, synthesizing the opposite mode palette when only one mode is provided. |
+| **`javascript-gen-next-mui-material-theme`** | [javascript-gen-next-mui-material-theme.md](AI/skills/programming/javascript/react/javascript-gen-next-mui-material-theme.md) | `.agents/skills/javascript-gen-next-mui-material-theme/SKILL.md` | Builds dual `light` and `dark` MUI themes and synchronized `globals.css` variables from Google Stitch designs and `Design/`, synthesizing the opposite mode palette when only one mode is provided. |
 | **`javascript-gen-next-mui-material-text`** | [javascript-gen-next-mui-material-text.md](AI/skills/programming/javascript/react/javascript-gen-next-mui-material-text.md) | `.agents/skills/javascript-gen-next-mui-material-text/SKILL.md` | Manages multi-language copy (defaulting to `pt-br` and `en-us`) inside isolated `BASE/core/global/content/index.json` (+ `index.js` `translations` wrapper) and controls image paths in `BASE/core/public/images/`. |
 | **`javascript-gen-next-mui-material-templates`** | [javascript-gen-next-mui-material-templates.md](AI/skills/programming/javascript/react/javascript-gen-next-mui-material-templates.md) | `.agents/skills/javascript-gen-next-mui-material-templates/SKILL.md` | Generates reusable, parameterized UI templates (e.g., carousels, navbars, footers) in `BASE/core/templates/` supporting multiple behaviors and dynamic item/card `div` slots. |
 | **`javascript-gen-next-mui-material-component`** | [javascript-gen-next-mui-material-component.md](AI/skills/programming/javascript/react/javascript-gen-next-mui-material-component.md) | `.agents/skills/javascript-gen-next-mui-material-component/SKILL.md` | Builds modular page-section components under `BASE/page/components/[[PAGE_NAME]]/[[PART_OF_THE_PAGE]]/index.js` (+ optional `index.module.css`), reusing `BASE/core/templates/` whenever possible. |

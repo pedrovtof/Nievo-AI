@@ -16,7 +16,7 @@ description: "Modular Next.js + MUI page-section components under BASE/page/comp
 
 ## Execution Protocol
 
-1. **Inspect**: Confirm lowercase `[[PAGE_NAME]]` & `[[PART_OF_THE_PAGE]]`, check `AI/Desing/`, Stitch specs, `BASE/core/templates/`, and `BASE/core/global/content/index.json` keys (coordinate with [text](./javascript-gen-next-mui-material-text.md) if missing).
+1. **Inspect**: Confirm lowercase `[[PAGE_NAME]]` & `[[PART_OF_THE_PAGE]]`, check `Design/`, Stitch specs, `BASE/core/templates/`, and `BASE/core/global/content/index.json` keys (coordinate with [text](./javascript-gen-next-mui-material-text.md) if missing).
 2. **Implement `BASE/page/components/[[PAGE_NAME]]/[[PART_OF_THE_PAGE]]/index.js`**:
    ```javascript
    /**

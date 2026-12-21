@@ -16,7 +16,7 @@ description: Interactive multi-language copy management (pt-br/en-us default) in
 ## Execution Protocol
 
 1. **Confirm Languages** with user (`pt-br` primary + `en-us` + any extras).
-2. **Inspect Existing Assets**: Read `BASE/core/global/content/index.json`, `index.js`, `BASE/core/public/images/`, `BASE/page/`, and `AI/Desing/`.
+2. **Inspect Existing Assets**: Read `BASE/core/global/content/index.json`, `index.js`, `BASE/core/public/images/`, `BASE/page/`, and `Design/`.
 3. **Update `index.json` & `index.js`**:
    ```json
    {
