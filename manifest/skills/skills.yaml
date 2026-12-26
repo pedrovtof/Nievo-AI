@@ -231,3 +231,48 @@ skills_index:
     out_of_scope: "Fazer merge automático de PR, implementar código/testes faltantes ou criar branches/cards."
     target_agent: "git-admin"
     path: "AI/skills/git/pull-request.md"
+
+  # ============================================================================
+  # 7. DevOps
+  # ============================================================================
+  - id: "setup-devops"
+    category: "devops"
+    trigger: "Inicializar ou validar a estrutura raiz DevOps de um projeto com confirmação interativa (DockerFile, .dockerignore, .gitignore, .gitmodules, makefile com GITHUB_SA, PYTHONPATH, PREFIX_PROJECT_NAME, find.functions e help indentado com TAB, changelog.md, docker-bake.hcl, docs/, README.MD, além de .github/workflows/gemini-pr-review.yml e .github/pull_request_template.md criados se ausentes)."
+    out_of_scope: "Implementação de código de aplicação, migrations de banco de dados, execução de pipelines CI/CD, build/push de imagens Docker, commits/PRs Git ou leitura de arquivos .env."
+    target_agent: "devops-admin"
+    path: "AI/skills/devops/setup-devops.md"
+
+  - id: "ci-cd"
+    category: "devops"
+    trigger: "Perguntar ao usuário sobre a criação de workflow de testes no GitHub Actions, coletar o contexto da nova entidade/stack (docker, dotnet, python, node/js ou custom), validar previamente que o workflow ainda não existe em .github/workflows/ (nome e sobreposição de job/entidade) e gerar o workflow YAML com menor privilégio e cancelamento de concorrência."
+    out_of_scope: "Implementação de código de aplicação, migrations de banco de dados, execução remota de pipelines, sobrescrita silenciosa de workflows existentes, commits/PRs Git ou leitura de arquivos .env."
+    target_agent: "devops-admin"
+    path: "AI/skills/devops/ci-cd.md"
+
+  - id: "kubernetes"
+    category: "devops"
+    trigger: "Gerar de forma interativa manifestos Kubernetes modulares em kubernetes/ com um arquivo YAML dedicado por recurso (namespace, configmap, secret com placeholders, serviceaccount, role, rolebinding, storage, pod, deployment, service, ingress, networkpolicy) e entrypoint kustomization.yaml, aplicando menor privilégio, labels consistentes, recursos/probes/securityContext e validação prévia de colisões."
+    out_of_scope: "Implementação de código de aplicação, migrations de banco de dados, aplicação direta em clusters (kubectl apply/delete), gravação de segredos reais em YAML, commits/PRs Git ou leitura de arquivos .env."
+    target_agent: "devops-admin"
+    path: "AI/skills/devops/kubernetes.md"
+
+  - id: "docker"
+    category: "devops"
+    trigger: "Gerar de forma interativa arquivos Docker modulares em docker/ com um arquivo dedicado por responsabilidade (Dockerfile multi-stage com usuário não-root e HEALTHCHECK, compose.yaml, ingress.yaml, volume.yaml, network.yaml e envs.example apenas com placeholders), validação prévia de colisões, defaults seguros e zero leitura de arquivos .env."
+    out_of_scope: "Implementação de código de aplicação, migrations de banco de dados, execução de docker build/docker compose up/docker push, gravação de segredos reais, commits/PRs Git ou leitura de arquivos .env."
+    target_agent: "devops-admin"
+    path: "AI/skills/devops/docker.md"
+
+  - id: "terraform"
+    category: "devops"
+    trigger: "Gerar de forma interativa arquivos Terraform e Terragrunt modulares para desenvolvimento exclusivamente local (zero cloud, backend local e kubeconfig/context local) em terraform/ com um arquivo dedicado por responsabilidade em terraform/modules/ (versions, providers, variables, locals, data_sources, secrets, main, outputs), sub-módulos locais como terraform/modules/kubernetes/ (namespace, configmap, secret, service_account, deployment, job, service, ingress), terraform/terragrunt.hcl raiz com state local e contextos por ambiente em terraform/environment/[[ENV]]/terragrunt.hcl (dev, stg, prd), com validação prévia de colisões, segredos apenas com placeholders/sensitive = true e zero leitura de arquivos .env."
+    out_of_scope: "Providers ou backends de nuvem (AWS, GCP, Azure, S3, GCS, Terraform Cloud), implementação de código de aplicação, migrations de banco de dados, execução de terraform apply/destroy ou terragrunt apply/destroy, gravação de segredos reais em arquivos HCL, commits/PRs Git ou leitura de arquivos .env."
+    target_agent: "devops-admin"
+    path: "AI/skills/devops/terraform.md"
+
+  - id: "git-submodules"
+    category: "devops"
+    trigger: "Gerenciar submódulos Git de forma interativa: inspecionar .gitmodules e status/árvore de trabalho, manter submódulos existentes sincronizados, inicializados e atualizados via fast-forward nas branches rastreadas sem descartar alterações locais (preservando Nievo-AI em develop), e adicionar novos submódulos com dados confirmados pelo usuário (URL, caminho e branch)."
+    out_of_scope: "Implementação de código de aplicação, migrations de banco de dados, resets destrutivos ou force-update de submódulos com alterações locais, credenciais embutidas em .gitmodules, commits/pushes/PRs no repositório pai ou leitura de arquivos .env."
+    target_agent: "devops-admin"
+    path: "AI/skills/devops/git-submodules.md"
