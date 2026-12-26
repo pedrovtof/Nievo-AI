@@ -4,6 +4,77 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-26 - [BUILD] - Generalize language scope in Gemini PR review workflow prompt
+
+Detalhes:
+
+- Update .github/workflows/gemini-pr-review.yml to remove the fixed language list from the exception handling and query optimization review bullet, keeping the workflow prompt language-agnostic and synchronized with the setup-devops skill template - pedrovotf - 2026-12-26 - #42 - PENDING
+
+2026-12-26 - [REFACTOR] - Compact devops-admin skills to reduce token footprint while preserving all rules and safety gates
+
+Detalhes:
+
+- Refactor AI/skills/devops/{setup-devops,ci-cd,docker,kubernetes,terraform,git-submodules}.md into concise high-density contracts (preserving literal templates in setup-devops.md, all interactive confirmation and collision gates, placeholder-only secrets, local-only zero-cloud Terraform rules, non-mutating verification commands, and zero .env reads) to cut DevOps skill line count and token cost by ~73%+ - pedrovotf - 2026-12-26 - #42 - PENDING
+- Document the 6 canonical DevOps skills table in README.md - pedrovotf - 2026-12-26 - #42 - PENDING
+
+2026-12-26 - [NEW] - Add devops-admin agent and integrate it with nievo-orchestrator and manifests
+
+Detalhes:
+
+- Add AI/agents/devops-admin.md orchestrating all 6 DevOps skills (setup-devops, ci-cd, docker, kubernetes, terraform, git-submodules) with read-only pre-flight inspection, interactive confirmation and collision checks, placeholder-only secrets, local-only zero-cloud Terraform, non-mutating validation, and zero .env reads - pedrovotf - 2026-12-26 - #42 - PENDING
+- Register hub symlink .agents/agents/devops-admin.md pointing to ../../AI/agents/devops-admin.md - pedrovotf - 2026-12-26 - #42 - PENDING
+- Configure AI/agents/nievo-orchestrator.md to delegate to devops-admin (description, interactive gate bridge, Stage 1 exit gate, and canonical Stage 1 / 4+: DevOps row) - pedrovotf - 2026-12-26 - #42 - PENDING
+- Update manifest/agents/agents.yaml (add devops-admin entry and include it in nievo-orchestrator delegates_to), sync Out-of-Scope Handoffs across dotnet-admin.md, javascript-front-admin.md, documentation-admin.md, and git-admin.md, and update README.md agent count from 5 to 6 (confirming all 6 DevOps skills in manifest/skills/skills.yaml already target devops-admin) - pedrovotf - 2026-12-26 - #42 - PENDING
+
+2026-12-26 - [NEW] - Add git-submodules skill for interactive Git submodule lifecycle management
+
+Detalhes:
+
+- Add AI/skills/devops/git-submodules.md defining the interactive Git submodule lifecycle manager covering read-only pre-flight inspection, dirty-tree protection, safe sync/init/fast-forward updates on tracked branches (preserving Nievo-AI on develop), interactive new submodule creation with collision checks, credential-free .gitmodules, and zero .env reads - pedrovotf - 2026-12-26 - #42 - PENDING
+- Register hub symlink .agents/skills/git-submodules/SKILL.md pointing to ../../../AI/skills/devops/git-submodules.md - pedrovotf - 2026-12-26 - #42 - PENDING
+- Register git-submodules in manifest/skills/skills.yaml (target_agent: devops-admin) and update canonical skill count in README.md from 35 to 36 - pedrovotf - 2026-12-26 - #42 - PENDING
+
+2026-12-26 - [NEW] - Add local-only terraform skill for modular Terraform and Terragrunt scaffolding
+
+Detalhes:
+
+- Add AI/skills/devops/terraform.md defining the interactive local-only (zero cloud) Terraform and Terragrunt scaffolding layout under terraform/ using local state backend and local kubeconfig/context, with one dedicated file per concern in terraform/modules/ (versions, providers, variables, locals, data_sources, secrets, main, outputs), modular local sub-module terraform/modules/kubernetes/ (namespace, configmap, secret, service_account, deployment, job, service, ingress), root terraform/terragrunt.hcl, and per-environment terraform/environment/[[ENV]]/terragrunt.hcl (dev, stg, prd), with sensitive/placeholder-only secrets, collision checks, and zero .env reads - pedrovotf - 2026-12-26 - #42 - PENDING
+- Register hub symlink .agents/skills/terraform/SKILL.md pointing to ../../../AI/skills/devops/terraform.md - pedrovotf - 2026-12-26 - #42 - PENDING
+- Register terraform in manifest/skills/skills.yaml (target_agent: devops-admin) and update canonical skill count in README.md from 34 to 35 - pedrovotf - 2026-12-26 - #42 - PENDING
+
+2026-12-26 - [NEW] - Add docker skill for modular Docker file scaffolding
+
+Detalhes:
+
+- Add AI/skills/devops/docker.md defining the interactive Docker scaffolding layout under docker/ with one dedicated file per concern (Dockerfile, compose.yaml, ingress.yaml, volume.yaml, network.yaml, envs.example), placeholder-only environment templates, non-root security defaults, collision checks, and zero .env reads - pedrovotf - 2026-12-26 - #42 - PENDING
+- Register hub symlink .agents/skills/docker/SKILL.md pointing to ../../../AI/skills/devops/docker.md - pedrovotf - 2026-12-26 - #42 - PENDING
+- Register docker in manifest/skills/skills.yaml (target_agent: devops-admin) and update canonical skill count in README.md from 33 to 34 - pedrovotf - 2026-12-26 - #42 - PENDING
+
+2026-12-26 - [NEW] - Add kubernetes skill for modular Kubernetes manifest scaffolding
+
+Detalhes:
+
+- Add AI/skills/devops/kubernetes.md defining the interactive Kubernetes manifest generator under kubernetes/ with one dedicated YAML file per resource (namespace, configmap, secret, serviceaccount, role, rolebinding, storage, pod, deployment, service, ingress, networkpolicy) plus kustomization.yaml entrypoint, placeholder-only secrets, least-privilege defaults, and zero .env reads - pedrovotf - 2026-12-26 - #42 - PENDING
+- Register hub symlink .agents/skills/kubernetes/SKILL.md pointing to ../../../AI/skills/devops/kubernetes.md - pedrovotf - 2026-12-26 - #42 - PENDING
+- Register kubernetes in manifest/skills/skills.yaml (target_agent: devops-admin) and update canonical skill count in README.md from 32 to 33 - pedrovotf - 2026-12-26 - #42 - PENDING
+
+2026-12-25 - [NEW] - Add ci-cd skill for interactive GitHub Actions test workflow creation
+
+Detalhes:
+
+- Add AI/skills/devops/ci-cd.md defining the ask-first GitHub Actions test workflow generator with entity/stack context collection (Docker, .NET, Python, Node/JS, custom), pre-creation existence validation in .github/workflows/, least-privilege permissions, concurrency cancellation, and zero .env reads - pedrovotf - 2026-12-25 - #42 - PENDING
+- Register hub symlink .agents/skills/ci-cd/SKILL.md pointing to ../../../AI/skills/devops/ci-cd.md - pedrovotf - 2026-12-25 - #42 - PENDING
+- Register ci-cd in manifest/skills/skills.yaml (target_agent: devops-admin) and update canonical skill count in README.md from 31 to 32 - pedrovotf - 2026-12-25 - #42 - PENDING
+
+2026-12-25 - [NEW] - Add setup-devops skill for standardized DevOps project root scaffolding
+
+Detalhes:
+
+- Add AI/skills/devops/setup-devops.md defining the interactive DevOps root bootstrap layout (DockerFile, .dockerignore, .gitignore, .gitmodules, makefile with GITHUB_SA/PYTHONPATH/PREFIX_PROJECT_NAME/find.functions/help using TAB indentation, changelog.md, docker-bake.hcl, docs/, and README.MD) with [[PLACEHOLDER]] tokens and zero .env reads - pedrovotf - 2026-12-25 - #42 - PENDING
+- Register hub symlink .agents/skills/setup-devops/SKILL.md pointing to ../../../AI/skills/devops/setup-devops.md - pedrovotf - 2026-12-25 - #42 - PENDING
+- Register setup-devops in manifest/skills/skills.yaml (target_agent: devops-admin) and update canonical skill count in README.md from 30 to 31 - pedrovotf - 2026-12-25 - #42 - PENDING
+- Extend setup-devops to create .github/workflows/gemini-pr-review.yml and .github/pull_request_template.md only if they do not exist, embedding the exact repository base file examples inline - pedrovotf - 2026-12-25 - #42 - PENDING
+
 2026-12-21 - [FIX] - Enforce GlobalExceptionMiddleware placement before CORS and Authentication in dotnet-gen-startup
 
 Detalhes:

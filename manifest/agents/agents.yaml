@@ -7,12 +7,13 @@ agents_index:
   - id: "nievo-orchestrator"
     role: "Orquestrador mestre de fluxo de entrega (somente delegação)"
     stage: "Orchestration (Top-Level)"
-    trigger: "Coordenar entregas multi-etapas ou ponta a ponta entre backend, frontend, documentação e Git em ambientes multi-IA; rotear exclusivamente via manifestos YAML (sem ler AI/agents/*.md); selecionar modelo por estágio (flash para etapas mecânicas/determinísticas vs inherit/pro para raciocínio complexo); aplicar fast-path de documentação trivial; mediar gates interativos via send_message; encaminhar confirmação pré-aprovada de branch; validar qualidade entre estágios."
-    out_of_scope: "Editar diretamente migrations, código-fonte, testes, documentação MkDocs/Mermaid/DBML, changelog.md, executar comandos Git/shell ou ler arquivos .env."
+    trigger: "Coordenar entregas multi-etapas ou ponta a ponta entre backend, frontend, DevOps/infraestrutura, documentação e Git em ambientes multi-IA; rotear exclusivamente via manifestos YAML (sem ler AI/agents/*.md); selecionar modelo por estágio (flash para etapas mecânicas/determinísticas vs inherit/pro para raciocínio complexo); aplicar fast-path de documentação trivial; mediar gates interativos via send_message; encaminhar confirmação pré-aprovada de branch; validar qualidade entre estágios."
+    out_of_scope: "Editar diretamente migrations, código-fonte, testes, arquivos DevOps/infra, documentação MkDocs/Mermaid/DBML, changelog.md, executar comandos Git/shell ou ler arquivos .env."
     allowed_skills: []
     delegates_to:
       - "dotnet-admin"
       - "javascript-front-admin"
+      - "devops-admin"
       - "documentation-admin"
       - "git-admin"
     path: "AI/agents/nievo-orchestrator.md"
@@ -81,3 +82,18 @@ agents_index:
       - "git-pull-request"
     delegates_to: []
     path: "AI/agents/git-admin.md"
+
+  - id: "devops-admin"
+    role: "Administrador de DevOps, infraestrutura local e ciclo de vida de submódulos Git"
+    stage: "Stage 1 / Stage 4+: DevOps & Infrastructure"
+    trigger: "Orquestrar estrutura raiz DevOps com confirmação interativa (setup-devops: DockerFile, .dockerignore, .gitignore, .gitmodules, makefile com TAB, docker-bake.hcl, docs/, README.MD, changelog.md e arquivos .github/ se ausentes), workflows de teste GitHub Actions com ask-first e checagem de colisão (ci-cd), arquivos Docker modulares em docker/ (docker), manifestos Kubernetes modulares em kubernetes/ com kustomization.yaml (kubernetes), Terraform/Terragrunt exclusivamente local e zero cloud em terraform/ (terraform) e gestão interativa segura de submódulos Git preservando Nievo-AI em develop (git-submodules)."
+    out_of_scope: "Implementação backend .NET/Alembic, frontend JavaScript/Next.js/MUI, documentação MkDocs/DBML/Mermaid/Postman, operações de entrega Git no repositório pai (commit/push/PR), providers/backends de nuvem, execuções mutáveis de infra (docker build/compose up, kubectl/terraform/terragrunt apply/destroy) ou leitura de arquivos .env."
+    allowed_skills:
+      - "setup-devops"
+      - "ci-cd"
+      - "docker"
+      - "kubernetes"
+      - "terraform"
+      - "git-submodules"
+    delegates_to: []
+    path: "AI/agents/devops-admin.md"
