@@ -4,6 +4,70 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-27 - [NEW] - Add grafana-loki skill for managing Grafana Loki inside Kubernetes and outside in Docker
+
+Detalhes:
+
+- Add AI/skills/devops/grafana-loki.md defining the interactive Grafana Loki log aggregation, TSDB storage, ruler, and OTLP/log ingestion manager preferring declarative file-configured Single-Binary Monolithic TSDB (-target=all, :ro /etc/loki/loki-config.yaml + /etc/loki/rules/* + local filesystem TSDB v13) while always questioning the user to confirm the operating, deployment, storage, and ingestion mode (Single-Binary Monolithic local TSDB recommended for single-replica vs. Simple Scalable read/write/backend + object storage vs. Kubernetes Loki Operator CRDs loki.grafana.com/v1) inside Kubernetes clusters (1-resource-per-file ConfigMap/Secret/ServiceAccount/Alloy RBAC without secrets access/PVC/StatefulSet-or-Deployment/Service/NetworkPolicy/Ingress or LokiStack/RulerConfig/AlertingRule/RecordingRule CRDs, non-root UID/GID 10001, allow_structured_metadata and compactor retention, admin/delete/debug endpoints locked down & auth_enabled tenancy guard, dedicated namespace preservation, and kubernetes/kustomization.yaml) and outside clusters in Docker (modular docker/grafana-loki.yaml + docker/grafana-loki/{loki-config.yaml,rules/*,config.alloy}, -config.expand-env=true for ${VAR} placeholders, loki -verify-config healthcheck without curl/wget, read_only/tmpfs, zero docker.sock, and collision-checked integration with compose.yaml, open-telemetry.yaml, prometheus.yaml, grafana.yaml, ingress.yaml/nginx.yaml/kong.yaml, volume.yaml, network.yaml, cert-manager/letsencrypt, and envs.example), with placeholder-only secrets and zero .env reads - pedrovotf - 2026-12-27 - #43 - PENDING
+- Register hub symlink .agents/skills/grafana-loki/SKILL.md pointing to ../../../AI/skills/devops/grafana-loki.md - pedrovotf - 2026-12-27 - #43 - PENDING
+- Integrate grafana-loki across AI/agents/devops-admin.md, AI/agents/nievo-orchestrator.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 43 to 44) - pedrovotf - 2026-12-27 - #43 - PENDING
+
+2026-12-27 - [NEW] - Add open-telemetry skill for managing OpenTelemetry inside Kubernetes and outside in Docker
+
+Detalhes:
+
+- Add AI/skills/devops/open-telemetry.md defining the interactive OpenTelemetry Collector (traces, metrics, logs) and instrumentation manager preferring declarative file-configured OTel Collector Gateway (:ro otel-collector-config.yaml receiving OTLP gRPC :4317 and HTTP :4318) while always questioning the user to confirm the operating, deployment, and instrumentation mode (declarative Collector Gateway recommended vs. Agent + Gateway DaemonSet/persistent file_storage queue vs. Kubernetes OpenTelemetry Operator CRDs opentelemetry.io/v1beta1 and v1alpha1 Instrumentation) inside Kubernetes clusters (1-resource-per-file ConfigMap/Secret/ServiceAccount/RBAC without secrets access/PVC/Deployment-or-DaemonSet/Service/NetworkPolicy/Ingress or OpenTelemetryCollector/Instrumentation CRDs, non-root UID/GID 10001, memory_limiter first + GOMEMLIMIT + batch, zpages/pprof disabled, dedicated namespace preservation, and kubernetes/kustomization.yaml) and outside clusters in Docker (modular docker/open-telemetry.yaml + docker/open-telemetry/otel-collector-config.yaml, distroless-safe healthchecks without curl/wget, read_only/tmpfs, zero docker.sock, and collision-checked integration with compose.yaml, prometheus.yaml, grafana.yaml, ingress.yaml/nginx.yaml/kong.yaml, volume.yaml, network.yaml, cert-manager/letsencrypt, and envs.example), with placeholder-only ${env:...} secrets and zero .env reads - pedrovotf - 2026-12-27 - #43 - PENDING
+- Register hub symlink .agents/skills/open-telemetry/SKILL.md pointing to ../../../AI/skills/devops/open-telemetry.md - pedrovotf - 2026-12-27 - #43 - PENDING
+- Integrate open-telemetry across AI/agents/devops-admin.md, AI/agents/nievo-orchestrator.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 42 to 43) - pedrovotf - 2026-12-27 - #43 - PENDING
+
+2026-12-27 - [NEW] - Add prometheus skill for managing Prometheus inside Kubernetes and outside in Docker
+
+Detalhes:
+
+- Add AI/skills/devops/prometheus.md defining the interactive Prometheus metrics scraping, service discovery, recording/alerting rules, and optional Alertmanager manager preferring declarative file-configured local TSDB (:ro /etc/prometheus/prometheus.yml + rules/*.yml + targets/*.yml file_sd_configs) while always questioning the user to confirm the operating, discovery, and storage mode (declarative file-configured local TSDB recommended for single-replica vs. Kubernetes Prometheus Operator CRDs monitoring.coreos.com/v1 vs. HA / remote_write to long-term TSDB) inside Kubernetes clusters (1-resource-per-file ConfigMap/Secret/ServiceAccount/RBAC/PVC/StatefulSet-or-Deployment/Service/NetworkPolicy/Ingress or Prometheus Operator CRDs, non-root UID/GID 65534, admin API disabled & lifecycle reload locked down, dedicated namespace preservation, and kubernetes/kustomization.yaml) and outside clusters in Docker (modular docker/prometheus.yaml + docker/prometheus/{prometheus.yml,rules/*.yml,targets/*.yml,web-config.yml,alertmanager.yml}, BusyBox wget healthcheck, read_only/tmpfs, zero docker.sock, and collision-checked integration with compose.yaml, grafana.yaml, ingress.yaml/nginx.yaml/kong.yaml, volume.yaml, network.yaml, cert-manager/letsencrypt, and envs.example), with placeholder-only *_file secrets and zero .env reads - pedrovotf - 2026-12-27 - #43 - PENDING
+- Register hub symlink .agents/skills/prometheus/SKILL.md pointing to ../../../AI/skills/devops/prometheus.md - pedrovotf - 2026-12-27 - #43 - PENDING
+- Integrate prometheus across AI/agents/devops-admin.md, AI/agents/nievo-orchestrator.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 41 to 42) - pedrovotf - 2026-12-27 - #43 - PENDING
+
+2026-12-27 - [NEW] - Add grafana skill for managing Grafana inside Kubernetes and outside in Docker
+
+Detalhes:
+
+- Add AI/skills/devops/grafana.md defining the interactive Grafana observability, datasources, dashboards, and Unified Alerting manager preferring declarative file-based provisioning (/etc/grafana/provisioning/ + /etc/grafana/dashboards mounted :ro) while always questioning the user to confirm the operating/persistence mode (declarative file-provisioned SQLite recommended for single-replica vs. PostgreSQL backend for HA vs. Kubernetes Grafana Operator CRDs) inside Kubernetes clusters (1-resource-per-file ConfigMap/Secret/ServiceAccount/PVC/Deployment/Service/NetworkPolicy/Ingress or Grafana Operator CRDs, non-root UID/GID 472, anonymous access & sign-up disabled, dedicated namespace preservation, and kubernetes/kustomization.yaml) and outside clusters in Docker (modular docker/grafana.yaml + docker/grafana/grafana.ini, provisioning/{datasources,dashboards,alerting}, and dashboards/*.json, read_only/tmpfs, zero docker.sock, and collision-checked integration with compose.yaml, ingress.yaml/nginx.yaml/kong.yaml, volume.yaml, network.yaml, cert-manager/letsencrypt, and envs.example), with placeholder-only secrets and zero .env reads - pedrovotf - 2026-12-27 - #43 - PENDING
+- Register hub symlink .agents/skills/grafana/SKILL.md pointing to ../../../AI/skills/devops/grafana.md - pedrovotf - 2026-12-27 - #43 - PENDING
+- Integrate grafana across AI/agents/devops-admin.md, AI/agents/nievo-orchestrator.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 40 to 41) - pedrovotf - 2026-12-27 - #43 - PENDING
+
+2026-12-27 - [NEW] - Add kong-api-gateway skill for managing Kong API Gateway inside Kubernetes and outside in Docker
+
+Detalhes:
+
+- Add AI/skills/devops/kong-api-gateway.md defining the interactive Kong API Gateway manager preferring file-based DB-less declarative mode (KONG_DATABASE=off + kong.yml via KONG_DECLARATIVE_CONFIG) while always questioning the user to confirm the operating mode (DB-less file recommended vs. KIC CRDs vs. Postgres-backed) inside Kubernetes clusters (1-resource-per-file ConfigMap/Deployment/Service/Secret/Job/NetworkPolicy/KongPlugin/KongClusterPlugin/KongConsumer/Ingress, Admin API disabled or loopback-locked, kong namespace preservation, and kubernetes/kustomization.yaml) and outside clusters in Docker (modular docker/kong.yaml + declarative docker/kong/kong.yml with {vault://env/...} placeholder secrets or optional Postgres + one-shot migrations, KONG_HEADERS off, read_only/tmpfs, zero docker.sock, and collision-checked integration with compose.yaml, ingress.yaml/nginx.yaml, volume.yaml, network.yaml, cert-manager/letsencrypt, and envs.example), with placeholder-only secrets and zero .env reads - pedrovotf - 2026-12-27 - #43 - PENDING
+- Register hub symlink .agents/skills/kong-api-gateway/SKILL.md pointing to ../../../AI/skills/devops/kong-api-gateway.md - pedrovotf - 2026-12-27 - #43 - PENDING
+- Integrate kong-api-gateway across AI/agents/devops-admin.md, AI/agents/nievo-orchestrator.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 39 to 40) - pedrovotf - 2026-12-27 - #43 - PENDING
+
+2026-12-27 - [NEW] - Add nginx skill for managing Nginx inside Kubernetes and outside in Docker
+
+Detalhes:
+
+- Add AI/skills/devops/nginx.md defining the interactive Nginx reverse proxy, load balancer, static/SPA server, and Ingress controller manager inside Kubernetes clusters (pinned ingress-nginx controller bootstrap or existing-controller ConfigMap/Ingress tuning with allow-snippet-annotations disabled by default, non-root nginx-unprivileged workload Deployment/Service/ConfigMap/ServiceAccount/NetworkPolicy, ingress-nginx namespace preservation, and kubernetes/kustomization.yaml) and outside clusters in Docker (modular docker/nginx.yaml + hardened docker/nginx/nginx.conf and conf.d or envsubst templates protected by NGINX_ENVSUBST_FILTER, read-only rootfs/mounts, zero docker.sock, and collision-checked integration with compose.yaml, ingress.yaml, volume.yaml, network.yaml, cert-manager/letsencrypt, and envs.example), with placeholder-only secrets and zero .env reads - pedrovotf - 2026-12-27 - #43 - PENDING
+- Register hub symlink .agents/skills/nginx/SKILL.md pointing to ../../../AI/skills/devops/nginx.md - pedrovotf - 2026-12-27 - #43 - PENDING
+- Integrate nginx across AI/agents/devops-admin.md, AI/agents/nievo-orchestrator.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 38 to 39) - pedrovotf - 2026-12-27 - #43 - PENDING
+
+2026-12-27 - [NEW] - Add cert-manager skill for managing cert-manager inside Kubernetes and outside in Docker
+
+Detalhes:
+
+- Add AI/skills/devops/cert-manager.md defining the interactive cert-manager lifecycle and PKI/TLS/mTLS manager inside Kubernetes clusters (pinned controller bootstrap or existing-controller mode, SelfSigned -> Root CA -> CA/Vault/Venafi/custom Issuer & ClusterIssuer, Certificate or Ingress shim without competing ownership, cert-manager namespace preservation, and kubernetes/kustomization.yaml) and outside clusters in Docker (modular docker/cert-manager.yaml with step-ca private CA/ACME + step-cli auto-renewer or lightweight openssl/cfssl local CA & SAN rotator without docker.sock, paired with docker/volume.yaml, docker/ingress.yaml, docker/compose.yaml, and docker/envs.example), with collision checks, placeholder-only secrets, and zero .env reads - pedrovotf - 2026-12-27 - #43 - PENDING
+- Register hub symlink .agents/skills/cert-manager/SKILL.md pointing to ../../../AI/skills/devops/cert-manager.md - pedrovotf - 2026-12-27 - #43 - PENDING
+- Integrate cert-manager across AI/agents/devops-admin.md, AI/agents/nievo-orchestrator.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 37 to 38) - pedrovotf - 2026-12-27 - #43 - PENDING
+
+2026-12-27 - [NEW] - Add letsencrypt skill for managing Let's Encrypt ACME TLS inside Kubernetes and outside in Docker
+
+Detalhes:
+
+- Add AI/skills/devops/letsencrypt.md defining the interactive Let's Encrypt ACME TLS manager inside Kubernetes clusters (cert-manager Issuer/ClusterIssuer for Staging and Production defaulting to Staging-first against rate limits, Certificate or Ingress ingress-shim without competing ownership, HTTP-01 and mandatory DNS-01 for wildcards, cert-manager namespace preservation, and kubernetes/kustomization.yaml) and outside clusters in Docker (modular docker/letsencrypt.yaml with pinned Certbot webroot/standalone/DNS-01 12h auto-renewal companion or native Traefik/Caddy ACME without docker.sock, paired with docker/volume.yaml, docker/ingress.yaml, docker/compose.yaml, and docker/envs.example), with collision checks, placeholder-only secrets, and zero .env reads - pedrovotf - 2026-12-27 - #43 - PENDING
+- Register hub symlink .agents/skills/letsencrypt/SKILL.md pointing to ../../../AI/skills/devops/letsencrypt.md - pedrovotf - 2026-12-27 - #43 - PENDING
+- Integrate letsencrypt across AI/agents/devops-admin.md, AI/agents/nievo-orchestrator.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 36 to 37) - pedrovotf - 2026-12-27 - #43 - PENDING
+
 2026-12-26 - [BUILD] - Generalize language scope in Gemini PR review workflow prompt
 
 Detalhes:
