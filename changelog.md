@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-27 - [REFACTOR] - Reduce devops-admin prompt duplication while preserving canonical skill rules
+
+Detalhes:
+
+- Shorten the devops-admin profile and manifest routing summary; keep global safety gates in the agent and delegate service-specific rules to the applicable canonical skills. - pedrovotf - 2026-12-27 - #43 - PENDING
+- Load only relevant skills and required dependencies; synchronize the README agent summary. - pedrovotf - 2026-12-27 - #43 - PENDING
+
 2026-12-27 - [NEW] - Add mysql skill for managing MySQL inside Kubernetes and outside in Docker
 
 Detalhes:
