@@ -196,7 +196,7 @@ skills_index:
 
   - id: "locust"
     category: "documentation"
-    trigger: "Gerar e atualizar de forma autônoma e somente-criação testes de massa/carga Locust por endpoint em [[SERVICE_FOLDER]]/locust/ (ex.: Projeto.Exemplo/locust/ ou src/locust/ ao lado de main.py), espelhando as pastas aninhadas de segmento único do Postman ([[route_segments]]/[[action_name]]/locustfile.py, sem '/' ou verbos HTTP e sem locust/__init__.py) com StandardMassLoadShape obrigatória de 10 chamadas iniciais subindo de 250 em 250 a cada 5 segundos até 5.000 durante 2,5 minutos (150s) e verificação estática python3 -m py_compile."
+    trigger: "Gerar e atualizar de forma autônoma e somente-criação testes de massa/carga Locust por endpoint em [[SERVICE_FOLDER]]/locust/ (espelhando pastas de segmento único do Postman [[route_segments]]/[[action_name]]/locustfile.py, sem '/' ou verbos HTTP e sem locust/__init__.py), com StandardMassLoadShape (10 iniciais -> +250/5s -> 5.000 em 150s/2,5m), geradores randômicos aderentes a contratos, validadores e DB em common/generators.py (CPF/CNPJ Mod-11, email/códigos únicos, nome, senha com classes/especiais, enums, limites numéricos/data e pools de FK) e verificação estática python3 -m py_compile."
     out_of_scope: "Executar locust ou requisições HTTP/curl em runtime, iniciar servidores locais, criar [[SERVICE_FOLDER]]/locust/__init__.py, alterar código-fonte/testes unitários da aplicação, ler arquivos .env ou executar commits/PRs Git."
     target_agent: "documentation-admin"
     path: "AI/skills/documentation/locust/locust.md"

@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-28 - [NEW] - Add contract-safe Locust payload generators and streamline locust skill
+
+Detalhes:
+
+- Add contract-, validator-, and database-compliant pure-stdlib random payload generators specification (common/generators.py with 11 signatures: Mod-11 CPF/CNPJ, unique length-clamped emails/codes, bounded names, multi-class passwords with special characters, phones, age-bounded birth dates, precision-bounded decimals, enum choices, and runtime FK ID pools via LOCUST_[[ENTITY]]_IDS) to AI/skills/documentation/locust/locust.md and compact the skill definition to 107 lines while preserving all 9 Hard Rules, canonical layout, common/config.py, StandardMassLoadShape, per-endpoint/aggregator skeletons, README guidance, and unified single-command static verification - pedrovotf - 2026-12-28 - #46 - PENDING
+- Synchronize AI/Rules.md, AI/agents/documentation-admin.md, AI/skills/documentation/documentation.md, README.md, manifest/agents/agents.yaml, and manifest/skills/skills.yaml with common/generators.py payload generation, offline invariant assertions, and concise locust trigger metadata - pedrovotf - 2026-12-28 - #46 - PENDING
+
 2026-12-28 - [NEW] - Add locust skill to documentation-admin for per-endpoint mass and load testing
 
 Detalhes:

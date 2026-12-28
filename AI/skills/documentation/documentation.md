@@ -10,7 +10,7 @@ description: Master index for diff-driven updates in Documentation/config/docs/,
 2. **MkDocs Registration**: Whenever creating a new `.md` file under `Documentation/config/docs/`, register it under `nav:` in `Documentation/config/mkdocs.yml`.
 3. **Zero `.env` Reads**: Never read `.env*` or `mcp_secrets.env` (only `.env-example` / `env-example.txt` / `mcp_secrets_example.txt` if needed).
 4. **Postman Creation-Only**: Sync changed/new HTTP endpoints via [postman.md](./postman/postman.md) (`LOCAL` env only, 100% non-empty URLs verified read-only, zero HTTP execution).
-5. **Locust Creation-Only Mass Tests**: Create/update dedicated per-endpoint Locust mass tests under `[[SERVICE_FOLDER]]/locust/` via [locust.md](./locust/locust.md) (`10 -> +250/5s -> 5,000` over `2.5 min`, zero `locust/__init__.py`, static syntax check only, zero live execution).
+5. **Locust Creation-Only Mass Tests**: Create/update dedicated per-endpoint Locust mass tests under `[[SERVICE_FOLDER]]/locust/` via [locust.md](./locust/locust.md) (`10 -> +250/5s -> 5,000` over `2.5 min`, contract-, validator-, and DB-compliant random payload generators in `common/generators.py`, zero `locust/__init__.py`, static verification only, zero live execution).
 
 ---
 
@@ -36,7 +36,7 @@ description: Master index for diff-driven updates in Documentation/config/docs/,
 4. **Update or Create**:
    - **Exists**: Read file, update only affected `mermaid` / `dbml` blocks and contracts; leave unrelated diagrams intact.
    - **Missing**: Create doc using the template below under the canonical layout, then add it to `Documentation/config/mkdocs.yml` `nav:`.
-5. **Verify**: Valid Mermaid/DBML syntax (no unescaped characters), `mkdocs.yml` nav updated, Postman sync verified read-only (if HTTP endpoints changed), Locust files pass static `python3 -m py_compile` with no root `locust/__init__.py` and zero live execution, and zero `.env*` reads.
+5. **Verify**: Valid Mermaid/DBML syntax (no unescaped characters), `mkdocs.yml` nav updated, Postman sync verified read-only (if HTTP endpoints changed), Locust files (including `common/generators.py`) pass static `python3 -m py_compile` with no root `locust/__init__.py` and zero live execution, and zero `.env*` reads.
 
 ---
 
