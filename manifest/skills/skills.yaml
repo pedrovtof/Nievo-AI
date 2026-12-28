@@ -143,11 +143,11 @@ skills_index:
     path: "AI/skills/programming/javascript/react/javascript-gen-next-mui-material-test.md"
 
   # ============================================================================
-  # 5. Documentação, Diagramas & Postman
+  # 5. Documentação, Diagramas, Postman & Locust
   # ============================================================================
   - id: "documentation-orchestrator"
     category: "documentation"
-    trigger: "Inspecionar diffs da branch ativa, localizar referências em Documentation/config/docs/, atualizar seletivamente ou criar páginas MkDocs/nav e coordenar diagramas (DBML/Mermaid) e Postman."
+    trigger: "Inspecionar diffs da branch ativa, localizar referências em Documentation/config/docs/, atualizar seletivamente ou criar páginas MkDocs/nav e coordenar diagramas (DBML/Mermaid), Postman e testes de massa Locust por endpoint."
     out_of_scope: "Escrita ou edição de código-fonte de produção, migrations, testes automatizados ou commits/pushes/PRs Git."
     target_agent: "documentation-admin"
     path: "AI/skills/documentation/documentation.md"
@@ -193,6 +193,13 @@ skills_index:
     out_of_scope: "Executar requisições HTTP/Newman/curl em runtime, ler ou alterar environments não-LOCAL (DEV/QA/STAGING/PROD), ler arquivos .env ou implementar endpoints backend."
     target_agent: "documentation-admin"
     path: "AI/skills/documentation/postman/postman.md"
+
+  - id: "locust"
+    category: "documentation"
+    trigger: "Gerar e atualizar de forma autônoma e somente-criação testes de massa/carga Locust por endpoint em [[SERVICE_FOLDER]]/locust/ (ex.: Projeto.Exemplo/locust/ ou src/locust/ ao lado de main.py), espelhando as pastas aninhadas de segmento único do Postman ([[route_segments]]/[[action_name]]/locustfile.py, sem '/' ou verbos HTTP e sem locust/__init__.py) com StandardMassLoadShape obrigatória de 10 chamadas iniciais subindo de 250 em 250 a cada 5 segundos até 5.000 durante 2,5 minutos (150s) e verificação estática python3 -m py_compile."
+    out_of_scope: "Executar locust ou requisições HTTP/curl em runtime, iniciar servidores locais, criar [[SERVICE_FOLDER]]/locust/__init__.py, alterar código-fonte/testes unitários da aplicação, ler arquivos .env ou executar commits/PRs Git."
+    target_agent: "documentation-admin"
+    path: "AI/skills/documentation/locust/locust.md"
 
   # ============================================================================
   # 6. Entrega Git & GitHub

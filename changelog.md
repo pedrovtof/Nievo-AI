@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-28 - [NEW] - Add locust skill to documentation-admin for per-endpoint mass and load testing
+
+Detalhes:
+
+- Add AI/skills/documentation/locust/locust.md defining the autonomous, creation-only Locust mass/load test generator under [[SERVICE_FOLDER]]/locust/ (e.g., Projeto.Exemplo/locust/ or src/locust/ alongside main.py) mirroring Postman's nested single-segment folders ([[route_segments]]/[[action_name]]/locustfile.py, zero '/' or HTTP-verb folders, zero root locust/__init__.py to preserve PEP 420 PyPI locust imports) and enforcing StandardMassLoadShape (10 initial calls ramping +250 every 5 seconds up to 5,000 over 2.5 minutes / 150 seconds) with static python3 -m py_compile verification, zero live HTTP execution, and zero .env reads - pedrovotf - 2026-12-28 - #46 - PENDING
+- Register hub symlink .agents/skills/locust/SKILL.md pointing to ../../../AI/skills/documentation/locust/locust.md - pedrovotf - 2026-12-28 - #46 - PENDING
+- Integrate locust across AI/skills/documentation/documentation.md, AI/agents/documentation-admin.md, AI/agents/nievo-orchestrator.md, AI/agents/*-admin.md handoffs, AI/skills/git/pull-request.md, AI/Rules.md, AI/skills/setup/templates/directive.template.md (plus all 8 generated multi-AI directive files), manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 55 to 56) - pedrovotf - 2026-12-28 - #46 - PENDING
+
 2026-12-28 - [SEC] - Enforce restricted host-directory pre-creation alerts (chmod 700 and non-root chown) for local persistent volumes across DevOps skills
 
 Detalhes:
