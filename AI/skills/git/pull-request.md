@@ -25,7 +25,7 @@ description: Pre-PR quality gates, local push, duplicate-PR guard, and PR creati
 
 1. **Pre-Push Quality Gate**:
    - Backend/frontend automated tests pass cleanly.
-   - Docs/diagrams updated under `Documentation/config/docs/` and HTTP endpoints synced to Postman via [postman.md](../documentation/postman/postman.md) (creation-only) per [documentation.md](../documentation/documentation.md).
+   - Docs/diagrams updated under `Documentation/config/docs/`, HTTP endpoints synced to Postman via [postman.md](../documentation/postman/postman.md) (creation-only), and per-endpoint Locust mass tests generated under `[[SERVICE_FOLDER]]/locust/` via [locust.md](../documentation/locust/locust.md) (creation-only) per [documentation.md](../documentation/documentation.md).
    - [changelog.md](../../../changelog.md) has the `YYYY-MM-DD - [TYPE] - ...` entry; `git status --short` has no temp files, `.env*`, or `mcp_secrets.env`.
 2. **Push Branch**: `git push -u origin "[[branch-name]]"` (or delegate sync + `changelog.md` conflict handling to [push-request.md](./push-request.md) first).
 3. **Resolve Repo, `$BASE_BRANCH`, Card & Board**: Derive `[[owner]]/[[repo]]`, `$BRANCH`, `$BASE_BRANCH` (`develop` if present, `main` for `hotfix/`, else repo default), validate card (`issue_read`/`get_issue`) and board URL (`projects` MCP or `gh api graphql`/`gh project list`, else `N/A`).

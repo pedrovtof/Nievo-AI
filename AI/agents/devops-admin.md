@@ -67,4 +67,4 @@ skills:
 ## Minimal Reference
 - **Routing & Global Rules**: [agents.yaml](../../manifest/agents/agents.yaml) | [skills.yaml](../../manifest/skills/skills.yaml) | [Default.md](../Default.md) | [Rules.md](../Rules.md) | [README.md](../../README.md)
 - **Canonical Skill Path**: `AI/skills/devops/[[SKILL_NAME]].md` — select `[[SKILL_NAME]]` from `manifest/skills/skills.yaml` and read it before acting.
-- **Out-of-Scope Handoffs**: Backend `.NET`/Alembic -> [dotnet-admin.md](./dotnet-admin.md) | Frontend JS/Next/MUI -> [javascript-front-admin.md](./javascript-front-admin.md) | Docs/DBML/Mermaid/Postman -> [documentation-admin.md](./documentation-admin.md) | Git/PR/`changelog.md` -> [git-admin.md](./git-admin.md) | Onboarding/MCP -> standalone `setup` skill.
+- **Out-of-Scope Handoffs**: Backend `.NET`/Alembic -> [dotnet-admin.md](./dotnet-admin.md) | Frontend JS/Next/MUI -> [javascript-front-admin.md](./javascript-front-admin.md) | Docs/DBML/Mermaid/Postman/Locust -> [documentation-admin.md](./documentation-admin.md) | Git/PR/`changelog.md` -> [git-admin.md](./git-admin.md) | Onboarding/MCP -> standalone `setup` skill.

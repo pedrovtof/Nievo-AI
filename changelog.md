@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-28 - [FIX] - Harden locust generators for thread/fork safety and strict input guards
+
+Detalhes:
+
+- Replace unprotected itertools.count(1) and global random.* state in AI/skills/documentation/locust/locust.md with thread-/fork-safe per-thread/PID random.Random via threading.local() + secrets.randbits(64), threading.Lock-guarded per-PID LCG for CPF/CNPJ Mod-11, lock-free uclamp using time.time_ns() + uuid4().hex[:8] with exact avail = b - len(core) - 1 length clamping (preventing max_length overflow and leading punctuation), finite decimal and explicit ValueError guards across all 11 generators plus positive-int env parsing in common/config.py, and expanded Step 5 offline ThreadPoolExecutor concurrency verification - pedrovotf - 2026-12-28 - #46 - PENDING
+- Synchronize README.md and manifest/skills/skills.yaml with thread-/fork-safe locust generator contracts, ValueError guards, and offline concurrency verification - pedrovotf - 2026-12-28 - #46 - PENDING
+
+2026-12-28 - [NEW] - Add contract-safe Locust payload generators and streamline locust skill
+
+Detalhes:
+
+- Add contract-, validator-, and database-compliant pure-stdlib random payload generators specification (common/generators.py with 11 signatures: Mod-11 CPF/CNPJ, unique length-clamped emails/codes, bounded names, multi-class passwords with special characters, phones, age-bounded birth dates, precision-bounded decimals, enum choices, and runtime FK ID pools via LOCUST_[[ENTITY]]_IDS) to AI/skills/documentation/locust/locust.md and compact the skill definition to 107 lines while preserving all 9 Hard Rules, canonical layout, common/config.py, StandardMassLoadShape, per-endpoint/aggregator skeletons, README guidance, and unified single-command static verification - pedrovotf - 2026-12-28 - #46 - PENDING
+- Synchronize AI/Rules.md, AI/agents/documentation-admin.md, AI/skills/documentation/documentation.md, README.md, manifest/agents/agents.yaml, and manifest/skills/skills.yaml with common/generators.py payload generation, offline invariant assertions, and concise locust trigger metadata - pedrovotf - 2026-12-28 - #46 - PENDING
+
+2026-12-28 - [NEW] - Add locust skill to documentation-admin for per-endpoint mass and load testing
+
+Detalhes:
+
+- Add AI/skills/documentation/locust/locust.md defining the autonomous, creation-only Locust mass/load test generator under [[SERVICE_FOLDER]]/locust/ (e.g., Projeto.Exemplo/locust/ or src/locust/ alongside main.py) mirroring Postman's nested single-segment folders ([[route_segments]]/[[action_name]]/locustfile.py, zero '/' or HTTP-verb folders, zero root locust/__init__.py to preserve PEP 420 PyPI locust imports) and enforcing StandardMassLoadShape (10 initial calls ramping +250 every 5 seconds up to 5,000 over 2.5 minutes / 150 seconds) with static python3 -m py_compile verification, zero live HTTP execution, and zero .env reads - pedrovotf - 2026-12-28 - #46 - PENDING
+- Register hub symlink .agents/skills/locust/SKILL.md pointing to ../../../AI/skills/documentation/locust/locust.md - pedrovotf - 2026-12-28 - #46 - PENDING
+- Integrate locust across AI/skills/documentation/documentation.md, AI/agents/documentation-admin.md, AI/agents/nievo-orchestrator.md, AI/agents/*-admin.md handoffs, AI/skills/git/pull-request.md, AI/Rules.md, AI/skills/setup/templates/directive.template.md (plus all 8 generated multi-AI directive files), manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md (updating canonical skill count from 55 to 56) - pedrovotf - 2026-12-28 - #46 - PENDING
+
 2026-12-28 - [SEC] - Enforce restricted host-directory pre-creation alerts (chmod 700 and non-root chown) for local persistent volumes across DevOps skills
 
 Detalhes:

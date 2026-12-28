@@ -54,10 +54,10 @@ agents_index:
     path: "AI/agents/javascript-front-admin.md"
 
   - id: "documentation-admin"
-    role: "Administrador de documentação técnica, diagramas DBML/Mermaid e Postman MCP"
+    role: "Administrador de documentação técnica, diagramas DBML/Mermaid, Postman e Locust"
     stage: "Stage 3: Documentation"
-    trigger: "Inspecionar diffs da branch ou escopo alvo, buscar e atualizar seletivamente docs em Documentation/config/docs/, registrar páginas em mkdocs.yml, atualizar README.md, gerar diagramas DBML e Mermaid (class, sequence, use-case, decision-flow) e sincronizar endpoints HTTP no Postman (somente-criação, environment LOCAL apenas)."
-    out_of_scope: "Modificar código-fonte de aplicação, migrations de banco ou testes automatizados; executar requisições HTTP/Postman/Newman/curl; ler environments não-LOCAL no Postman; executar commits/pushes/PRs Git ou ler arquivos .env."
+    trigger: "Inspecionar diffs da branch ou escopo alvo, buscar e atualizar seletivamente docs em Documentation/config/docs/, registrar páginas em mkdocs.yml, atualizar README.md, gerar diagramas DBML e Mermaid (class, sequence, use-case, decision-flow), sincronizar endpoints HTTP no Postman (somente-criação, environment LOCAL apenas) e gerar testes de massa Locust por endpoint em [[SERVICE_FOLDER]]/locust/ (somente-criação, 10 -> +250/5s -> 5.000 em 2,5 min, com geradores randômicos aderentes a contratos/validadores/banco em common/generators.py)."
+    out_of_scope: "Modificar código-fonte de aplicação, migrations de banco ou testes unitários/de integração; executar requisições HTTP/Postman/Newman/curl ou rodar testes Locust ao vivo; ler environments não-LOCAL no Postman; executar commits/pushes/PRs Git ou ler arquivos .env."
     allowed_skills:
       - "documentation-orchestrator"
       - "dbdiagram-database-diagram"
@@ -66,6 +66,7 @@ agents_index:
       - "mermaid-use-case-diagram"
       - "mermaid-decision-flow"
       - "postman"
+      - "locust"
     delegates_to: []
     path: "AI/agents/documentation-admin.md"
 
