@@ -1,0 +1,1 @@
+../../../AI/skills/devops/kong-api-gateway.md
