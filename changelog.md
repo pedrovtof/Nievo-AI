@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-28 - [SEC] - Enforce restricted host-directory pre-creation alerts (chmod 700 and non-root chown) for local persistent volumes across DevOps skills
+
+Detalhes:
+
+- Require explicit pre-creation alerts (mkdir -p, chmod 700, and container non-root chown) across AI/agents/devops-admin.md, AI/agents/nievo-orchestrator.md, setup-devops, docker, all six mandatory [[PROJECT_ROOT]]/volumes/[[APPLICATION]] database skills (postgres, arcade-db, redis, mysql, mongo, clickhouse), and stateful/PKI/linter DevOps skills (rustfs, openbao, kafka, apache-iceberg, prometheus, grafana, grafana-loki, open-telemetry, cert-manager, letsencrypt, mega-linter), replacing Kubernetes hostPath DirectoryOrCreate with pre-created 0700 Directory mounts and adding volumes/ ignore coverage in setup-devops. - pedrovotf - 2026-12-28 - #43 - PENDING
+- Synchronize manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md with mandatory restricted host-volume pre-creation rules. - pedrovotf - 2026-12-28 - #43 - PENDING
+
 2026-12-28 - [SEC] - Enforce NetworkPolicy and Ingress edge-block validation for administrative and debug endpoints across observability and edge DevOps skills
 
 Detalhes:

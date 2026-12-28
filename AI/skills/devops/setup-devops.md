@@ -27,7 +27,7 @@ help:
 	$(call find.functions)
 ```
 
-4. **Zero `.env` Reads & `.gitignore` Guard**: Never read, print, or edit `.env`, `.env.*`, or `mcp_secrets.env`. Ensure `.gitignore` ignores `.env`, `.env.*`, and `mcp_secrets.env` while preserving templates (`!.env.example`, `!.env-example`, `!env-example.txt`, `!mcp_secrets_example.txt`).
+4. **Zero `.env` Reads & `.gitignore` Guard**: Never read, print, or edit `.env`, `.env.*`, or `mcp_secrets.env`. Ensure `.gitignore` ignores `.env`, `.env.*`, `mcp_secrets.env`, and `volumes/` (so local persistent volume data under `[[PROJECT_ROOT]]/volumes/[[APPLICATION]]` is never tracked) while preserving templates (`!.env.example`, `!.env-example`, `!env-example.txt`, `!mcp_secrets_example.txt`).
 5. **No Git Commits or Image Builds**: Scope is strictly scaffolding and local verification; leave commits/PRs to `git-admin` and stack specialization to dedicated skills.
 
 ---
@@ -37,14 +37,14 @@ help:
 1. **Pre-Flight & Confirmation Gate**: Execute Hard Rule 1 using non-secret stack hints (only for ignore/comment defaults).
 2. **Scaffold / Merge Root Items** *(create missing or non-destructively merge approved entries)*:
    - **`DockerFile`**: Starter template with comment placeholders (`[[BASE_IMAGE]]`, `[[WORKDIR]]`, build, entrypoint).
-   - **`.dockerignore`**: Ignore `.git`, `.gitignore`, `.env`, `.env.*`, `mcp_secrets.env`, `docs/`, `*.md`, and build/cache artifacts (allowing example templates if needed).
-   - **`.gitignore`**: Enforce Hard Rule 4 exclusions and `!` template exceptions.
+   - **`.dockerignore`**: Ignore `.git`, `.gitignore`, `.env`, `.env.*`, `mcp_secrets.env`, `volumes/`, `docs/`, `*.md`, and build/cache artifacts (allowing example templates if needed).
+   - **`.gitignore`**: Enforce Hard Rule 4 exclusions (`volumes/`, `.env`, `.env.*`, `mcp_secrets.env`) and `!` template exceptions.
    - **`.gitmodules`**: Empty file or comment placeholder if no submodules exist; never remove existing submodule entries.
-   - **`makefile`**: Baseline from Hard Rule 3 with real TAB indentation and confirmed `[[PREFIX_PROJECT_NAME]]` (default: `xxx`).
+   - **`makefile`**: Baseline from Hard Rule 3 with real TAB indentation and confirmed `[[PREFIX_PROJECT_NAME]]` (default: `xxx`). Whenever adding or scaffolding volume-bootstrap helper targets for local persistent directories (`volumes/[[APPLICATION]]`), alert and enforce pre-creation with restricted permissions (`mkdir -p` + `chmod 700` + container non-root `chown [[UID]]:[[GID]]`) before starting containers.
    - **`changelog.md`**: Standard `# Changelog` / `### Changelog` header if missing.
    - **`docker-bake.hcl`**: Minimal Buildx Bake skeleton (`group "default"` + starter target with `dockerfile = "DockerFile"` and `tags = ["[[PREFIX_PROJECT_NAME]]:latest"]`).
    - **`docs/`**: Create directory containing `.gitkeep` (or confirmed `index.md`).
-   - **`README.MD`**: Minimal project overview referencing `[[PREFIX_PROJECT_NAME]]`, `make help`, `docker-bake.hcl`, and `docs/`.
+   - **`README.MD`**: Minimal project overview referencing `[[PREFIX_PROJECT_NAME]]`, `make help`, `docker-bake.hcl`, `docs/`, and a setup alert to pre-create local persistent directories (`volumes/[[APPLICATION]]`) with `chmod 700` and non-root `chown [[UID]]:[[GID]]` before running containers.
    - **`.github/workflows/gemini-pr-review.yml`** *(create only if not exists — `mkdir -p .github/workflows`; remind user to configure `GEMINI_API_KEY` secret in GitHub Actions settings)*:
 
 ```yaml
