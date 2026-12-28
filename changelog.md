@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-28 - [SEC] - Enforce NetworkPolicy and Ingress edge-block validation for administrative and debug endpoints across observability and edge DevOps skills
+
+Detalhes:
+
+- Mandate pre-flight and verification audits across prometheus, grafana-loki, open-telemetry, grafana, and related edge/infrastructure skills (nginx, kong-api-gateway, kubernetes, openbao, apache-iceberg, rustfs, arcade-db, clickhouse, kafka) so administrative, lifecycle, destructive, internal-metrics, and debug endpoints/ports (zpages, pprof, admin-api, /-/reload, /-/quit, /flush, /loki/api/v1/delete, /*ring*, /config, /metrics, /v1/sys/*) are actively blocked in L3/L4 NetworkPolicies and L7 Ingress/edge-proxy rules without enabling unsafe ingress-nginx snippet annotations. - pedrovotf - 2026-12-28 - #43 - PENDING
+- Synchronize AI/agents/devops-admin.md, manifest/agents/agents.yaml, manifest/skills/skills.yaml, and README.md with mandatory edge-exposure validation rules. - pedrovotf - 2026-12-28 - #43 - PENDING
+
 2026-12-27 - [REFACTOR] - Reduce devops-admin prompt duplication while preserving canonical skill rules
 
 Detalhes:

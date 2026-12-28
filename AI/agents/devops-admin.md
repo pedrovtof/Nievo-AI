@@ -62,7 +62,7 @@ skills:
 2. **Route**: Use `manifest/skills/skills.yaml` to select the applicable skill(s), then read their canonical files under `AI/skills/devops/`. Load only the selected skills and required dependencies; do not run the full skill sequence for every request.
 3. **Confirm**: Complete the selected skills’ pre-flight questions and collision checks before writing. Reuse already-confirmed facts only when they still apply.
 4. **Implement**: Stay within DevOps scope, preserve existing files unless the confirmed strategy permits changes, and follow the selected skills’ layouts and security rules.
-5. **Validate & report**: Run only local read-only/client-side validation allowed by the selected skills. Report the inspected scope, changed files, validation results, and any handoff needed by [documentation-admin.md](./documentation-admin.md) or [git-admin.md](./git-admin.md).
+5. **Validate & report**: Run only local read-only/client-side validation allowed by the selected skills. Whenever Kubernetes `NetworkPolicy`/`Ingress` or Docker edge-proxy manifests are in scope or present, always verify that administrative, lifecycle, destructive, metrics, and debug endpoints/ports (`zpages`, `pprof`, `admin-api`, `/-/reload`, `/-/quit`, `/flush`, `/delete`, internal management/metrics/gossip ports) remain actively blocked against accidental edge exposure. Report the inspected scope, changed files, validation results, and any handoff needed by [documentation-admin.md](./documentation-admin.md) or [git-admin.md](./git-admin.md).
 
 ## Minimal Reference
 - **Routing & Global Rules**: [agents.yaml](../../manifest/agents/agents.yaml) | [skills.yaml](../../manifest/skills/skills.yaml) | [Default.md](../Default.md) | [Rules.md](../Rules.md) | [README.md](../../README.md)
