@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changelog
 
+2026-12-28 - [FIX] - Harden locust generators for thread/fork safety and strict input guards
+
+Detalhes:
+
+- Replace unprotected itertools.count(1) and global random.* state in AI/skills/documentation/locust/locust.md with thread-/fork-safe per-thread/PID random.Random via threading.local() + secrets.randbits(64), threading.Lock-guarded per-PID LCG for CPF/CNPJ Mod-11, lock-free uclamp using time.time_ns() + uuid4().hex[:8] with exact avail = b - len(core) - 1 length clamping (preventing max_length overflow and leading punctuation), finite decimal and explicit ValueError guards across all 11 generators plus positive-int env parsing in common/config.py, and expanded Step 5 offline ThreadPoolExecutor concurrency verification - pedrovotf - 2026-12-28 - #46 - PENDING
+- Synchronize README.md and manifest/skills/skills.yaml with thread-/fork-safe locust generator contracts, ValueError guards, and offline concurrency verification - pedrovotf - 2026-12-28 - #46 - PENDING
+
 2026-12-28 - [NEW] - Add contract-safe Locust payload generators and streamline locust skill
 
 Detalhes:
