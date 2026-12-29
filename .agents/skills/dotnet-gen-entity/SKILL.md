@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/programming/dotnet/dotnet-gen-entity.md
+../../../AI/skills/programming/dotnet/dotnet-gen-entity.md

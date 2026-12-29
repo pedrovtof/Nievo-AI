@@ -1,0 +1,1 @@
+../../../AI/skills/programming/dotnet/dotnet-gen-startup.md

@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/git/branch.md
+../../../AI/skills/git/branch.md

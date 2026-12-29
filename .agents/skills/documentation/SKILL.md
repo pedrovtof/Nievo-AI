@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/documentation/documentation.md
+../../../AI/skills/documentation/documentation.md

@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/git/github-card.md
+../../../AI/skills/git/github-card.md

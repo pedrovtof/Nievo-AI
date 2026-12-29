@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/setup/setup.md
+../../../AI/skills/setup/setup.md

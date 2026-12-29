@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/documentation/postman/postman.md
+../../../AI/skills/documentation/postman/postman.md

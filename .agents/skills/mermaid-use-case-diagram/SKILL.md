@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/documentation/mermaid/use-case-diagram.md
+../../../AI/skills/documentation/mermaid/use-case-diagram.md

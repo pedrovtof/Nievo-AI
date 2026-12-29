@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/documentation/mermaid/sequence-diagram.md
+../../../AI/skills/documentation/mermaid/sequence-diagram.md

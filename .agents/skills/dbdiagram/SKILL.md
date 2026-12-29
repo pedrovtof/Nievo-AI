@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/documentation/dbdiagram/diagram.md
+../../../AI/skills/documentation/dbdiagram/diagram.md

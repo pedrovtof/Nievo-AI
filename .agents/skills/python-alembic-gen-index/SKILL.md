@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/sql/alembic/python-alembic-gen-index.md
+../../../AI/skills/sql/alembic/python-alembic-gen-index.md

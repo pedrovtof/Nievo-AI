@@ -1,1 +1,1 @@
-../../../AI/GEMINI/skills/git/commit.md
+../../../AI/skills/git/commit.md

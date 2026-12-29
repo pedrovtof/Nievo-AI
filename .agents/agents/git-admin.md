@@ -1,1 +1,1 @@
-../../AI/GEMINI/agents/git-admin.md
+../../AI/agents/git-admin.md
